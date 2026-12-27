@@ -96,7 +96,7 @@ async function startInner() {
   require('../lib/hm/richfix').install(sock) // mensajes rich (tarjetas HTML) se muestran directo sin botón Descargar
   require('../lib/uirich').install(sock) // .uimode rich: respuestas de comandos como tarjetas HTML (modo text = sin cambios)
   require('../lib/botstats').install(sock) // cuenta mensajes salientes para .status (instalado más afuera)
-  require('../lib/haimiya-bridge.cjs').attach(sock)
+  try { require('../lib/haimiya-bridge.cjs').attach(sock) } catch {}
   loader.bindSocket(sock) // plugins con init(sock) (p. ej. rvo) instalan sus hooks aquí
   require('../lib/security').install(sock) // antibackdoor: línea base de integridad + protección de lista de owners
   require('../lib/amnative').ensure().catch((e) => console.error('[amnative]', e.message)) // descarga native GLES de am-render en segundo plano (una vez)

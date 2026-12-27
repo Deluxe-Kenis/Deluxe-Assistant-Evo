@@ -1,16 +1,16 @@
-// #self = solo el owner puede usar el bot  |  #public = todos pueden
+// .self = cuma owner yang bisa pakai bot  |  .public = semua orang
 
 export default {
   name: 'self',
   alias: ['public'],
   category: 'owner',
   owner: true,
-  desc: 'Cambiar el modo self / public',
+  desc: 'Ganti mode self / public',
 
   async run({ command, reply, config }) {
     config.set('mode', command)
     await reply(command === 'self'
-      ? 'Modo *self* activo. El bot solo responde al owner.'
-      : 'Modo *public* activo. Todos pueden usar el bot.')
+      ? 'Mode *self* aktif. Bot hanya merespons owner.'
+      : 'Mode *public* aktif. Semua orang bisa pakai bot.')
   }
 }

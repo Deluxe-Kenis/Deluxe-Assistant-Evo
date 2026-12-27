@@ -1,4 +1,4 @@
-// #status — estado de la conexión, tráfico de mensajes salientes y recursos del bot (port de Haimiya MD). Solo owner.
+// .status — kondisi koneksi, trafik pesan keluar, dan resource bot (port Haimiya MD). Khusus owner.
 import bs from '../../lib/botstats.js'
 import loader from '../../lib/loader.js'
 import config from '../../lib/config.js'
@@ -15,7 +15,7 @@ const pct = (a, b) => (b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0)
 const barOf = (p, len = 10) => { const f = Math.round((p / 100) * len); return `${'█'.repeat(f)}${'░'.repeat(len - f)} ${p}%` }
 const ago = (ms) => {
   const s = Math.max(0, Math.round(ms / 1000))
-  return s < 60 ? `hace ${s} s` : s < 3600 ? `hace ${Math.floor(s / 60)} min` : `hace ${Math.floor(s / 3600)} h`
+  return s < 60 ? `${s} dtk lalu` : s < 3600 ? `${Math.floor(s / 60)} mnt lalu` : `${Math.floor(s / 3600)} jam lalu`
 }
 
 export default {
@@ -23,10 +23,10 @@ export default {
   alias: ['botstatus'],
   category: 'main',
   owner: true,
-  desc: 'Estado del bot: conexión, tráfico de mensajes salientes, RAM',
+  desc: 'Status bot: koneksi, trafik pesan keluar, RAM',
 
   async run({ sock, reply, platform }) {
-    bs.install(sock) // si no se instaló desde index.js, empieza a contar desde ahora
+    bs.install(sock) // kalau belum terpasang dari index.js, mulai hitung dari sekarang
     const o = bs.outgoing()
     const mem = process.memoryUsage()
     const connected = !!(sock && sock.user && sock.user.id)
@@ -37,38 +37,38 @@ export default {
     const mode = String(config.get('mode') || 'public')
 
     let out =
-`╭━━━〔 *ESTADO DEL BOT* 〕━━━⬣
-┃ ✦ Estado : ${connected ? '🟢 Conectado' : '🔴 Desconectado'}
+`╭━━━〔 *STATUS BOT* 〕━━━⬣
+┃ ✦ Kondisi : ${connected ? '🟢 Terhubung' : '🔴 Terputus'}
 ╰━━━━━━━━━━━━━━━━⬣
 
-╭─▣「 *CONEXIÓN* 」▣─╮
-│ ✦ Plataforma : ${platform || 'whatsapp'}
-│ ✦ Número : ${number}
-│ ✦ Modo : ${mode}
+╭─▣「 *KONEKSI* 」▣─╮
+│ ✦ Platform : ${platform || 'whatsapp'}
+│ ✦ Nomor : ${number}
+│ ✦ Mode : ${mode}
 │ ✦ Uptime : ${runtime(process.uptime())}
-│ ✦ Reconexiones : ${Math.max(0, o.reconnects - 1)}x
+│ ✦ Sambung ulang : ${Math.max(0, o.reconnects - 1)}x
 ╰─➤
 
-╭─▣「 *MENSAJES SALIENTES* 」▣─╮
-│ ✦ 1 minuto : ${o.m1}
-│ ✦ Chat más activo : ${o.busiest} por minuto
-│ ✦ 5 minutos : ${o.m5}
-│ ✦ 1 hora : ${o.m60}
-│ ✦ Total desde el inicio : ${o.total}
-│ ✦ Mensajes ligeros : ${o.light}
-│ ✦ Envíos fallidos : ${o.failed}
-│ ✦ Último envío : ${o.lastAt ? ago(Date.now() - o.lastAt) : '-'}
-│ ✦ Promedio de envío : ${o.avgMs} ms
+╭─▣「 *PESAN KELUAR* 」▣─╮
+│ ✦ 1 menit : ${o.m1}
+│ ✦ Chat tersibuk : ${o.busiest} per menit
+│ ✦ 5 menit : ${o.m5}
+│ ✦ 1 jam : ${o.m60}
+│ ✦ Total sejak start : ${o.total}
+│ ✦ Pesan ringan : ${o.light}
+│ ✦ Gagal kirim : ${o.failed}
+│ ✦ Terakhir kirim : ${o.lastAt ? ago(Date.now() - o.lastAt) : '-'}
+│ ✦ Rata-rata kirim : ${o.avgMs} ms
 ╰─➤
 
-╭─▣「 *RECURSOS* 」▣─╮
-│ ✦ RAM del proceso : ${bytes(mem.rss)}
+╭─▣「 *RESOURCE* 」▣─╮
+│ ✦ RAM proses : ${bytes(mem.rss)}
 │ ✦ Heap : ${bytes(mem.heapUsed)} / ${bytes(mem.heapTotal)}
 │   ${barOf(pct(mem.heapUsed, mem.heapTotal))}
-│ ✦ Funciones activas : ${fitur}
-│ ✦ Comandos procesados : ${st.total.toLocaleString('es-ES')} (hoy ${st.today.toLocaleString('es-ES')})
+│ ✦ Fitur aktif : ${fitur}
+│ ✦ Command diproses : ${st.total.toLocaleString('id-ID')} (hari ini ${st.today.toLocaleString('id-ID')})
 ╰─➤`
-    if (o.lastError) out += `\n\n⚠️ Último error de envío (${ago(Date.now() - o.lastError.t)}):\n${o.lastError.msg}`
+    if (o.lastError) out += `\n\n⚠️ Error kirim terakhir (${ago(Date.now() - o.lastError.t)}):\n${o.lastError.msg}`
     return reply(out)
   }
 }

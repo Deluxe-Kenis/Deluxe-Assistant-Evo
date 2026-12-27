@@ -1,5 +1,5 @@
-// #setpp   — cambia la foto de perfil del bot (envía/responde foto), se muestra completa sin recortes
-// #setppch [enlace|id del canal] — cambia la foto de perfil del canal (el bot debe ser admin/propietario del canal)
+// .setpp   — ganti foto profil bot (kirim/reply foto), tampil penuh tanpa dipotong
+// .setppch [link|id saluran] — ganti foto profil saluran (bot harus admin/pemilik saluran)
 import sharp from 'sharp'
 import config from '../../lib/config.js'
 
@@ -31,26 +31,26 @@ export default {
   alias: ['setppch'],
   category: 'owner',
   owner: true,
-  desc: 'Cambiar la foto de perfil del bot (#setpp) / del canal (#setppch)',
+  desc: 'Ganti foto profil bot (.setpp) / saluran (.setppch)',
 
   async run({ sock, m, command, text, prefix, reply }) {
     const src = imageSource(m)
-    if (!src) return reply(`Envía o responde a una foto con el comando:\n${prefix}${command}${command === 'setppch' ? ' <enlace/id del canal>' : ''}`)
+    if (!src) return reply(`Kirim atau balas (reply) foto dengan command:\n${prefix}${command}${command === 'setppch' ? ' <link/id saluran>' : ''}`)
 
     let buffer
-    try { buffer = await src.download() } catch (e) { return reply(`No se pudo descargar la imagen: ${e.message || e}`) }
-    if (!Buffer.isBuffer(buffer) || !buffer.length) return reply('El buffer de la imagen no es válido.')
+    try { buffer = await src.download() } catch (e) { return reply(`Gagal mengunduh gambar: ${e.message || e}`) }
+    if (!Buffer.isBuffer(buffer) || !buffer.length) return reply('Buffer gambar tidak valid.')
 
     if (command === 'setppch') {
       const target = String(text || '').trim() || String(config.get('linkChannel') || '').trim()
-      if (!target) return reply(`Escribe el enlace o ID del canal.\nEjemplo: ${prefix}setppch https://whatsapp.com/channel/xxxx`)
+      if (!target) return reply(`Masukkan link atau ID saluran.\nContoh: ${prefix}setppch https://whatsapp.com/channel/xxxx`)
       try {
         const jid = await channelJid(sock, target)
-        if (!jid) return reply('Enlace o ID de canal no válido.')
+        if (!jid) return reply('Link atau ID saluran tidak valid.')
         await sock.newsletterUpdatePicture(jid, buffer)
-        return reply(`✓ Foto de perfil del canal actualizada:\n\`${jid}\``)
+        return reply(`✓ Sukses memperbarui Foto Profil Saluran:\n\`${jid}\``)
       } catch (e) {
-        return reply(`No se pudo actualizar la foto de perfil del canal:\n${e.message || e}\n\n_Asegúrate de que la cuenta del bot sea Admin/Propietaria de ese canal._`)
+        return reply(`Gagal memperbarui Foto Profil Saluran:\n${e.message || e}\n\n_Pastikan akun bot adalah Admin/Pemilik dari saluran tersebut._`)
       }
     }
 
@@ -62,13 +62,13 @@ export default {
         attrs: { target: jid, to: '@s.whatsapp.net', type: 'set', xmlns: 'w:profile:picture' },
         content: [{ tag: 'picture', attrs: { type: 'image' }, content: img }]
       })
-      return reply('✓ ¡Foto de perfil del bot actualizada (tamaño completo)!')
+      return reply('✓ Sukses memperbarui Foto Profil Bot (ukuran penuh)!')
     } catch {
       try {
         await sock.updateProfilePicture(jid, buffer)
-        return reply('✓ ¡Foto de perfil del bot actualizada!')
+        return reply('✓ Sukses memperbarui Foto Profil Bot!')
       } catch (err) {
-        return reply(`No se pudo actualizar la foto de perfil del bot:\n${err.message || err}`)
+        return reply(`Gagal memperbarui Foto Profil Bot:\n${err.message || err}`)
       }
     }
   }

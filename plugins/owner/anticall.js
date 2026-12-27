@@ -1,12 +1,12 @@
-// #anticall off|tolak|block — rechaza llamadas entrantes al número del bot (opcionalmente bloquea al que llama).
-// Movido de Haimiya MD. El listener 'call' se registra mediante init(sock) (idempotente por socket).
+// .anticall off|tolak|block — tolak telepon masuk ke nomor bot (opsional blokir penelepon).
+// Dipindah dari Haimiya MD. Listener 'call' dipasang lewat init(sock) (idempotent per socket).
 import config from '../../lib/config.js'
 import access from '../../lib/access.js'
 
 const MODES = {
-  off: 'Las llamadas se permiten (anti-call desactivado).',
-  tolak: 'Las llamadas se rechazan automáticamente y el que llama recibe aviso.',
-  block: 'Las llamadas se rechazan y el que llama queda bloqueado.'
+  off: 'Telepon dibiarkan (anti-call mati).',
+  tolak: 'Telepon otomatis ditolak, penelepon diberi tahu.',
+  block: 'Telepon ditolak dan penelepon diblokir.'
 }
 const ALIAS = { on: 'tolak', reject: 'tolak', nonaktif: 'off', mati: 'off', blokir: 'block' }
 const hooked = new WeakSet()
@@ -21,7 +21,7 @@ export default {
   name: 'anticall',
   category: 'owner',
   owner: true,
-  desc: 'Rechazar / bloquear llamadas entrantes (#anticall off|tolak|block)',
+  desc: 'Tolak / blokir telepon masuk (.anticall off|tolak|block)',
 
   init(sock) {
     if (!sock?.ev || hooked.has(sock)) return
@@ -34,9 +34,9 @@ export default {
         const from = call.from || call.chatId
         if (!from) continue
         try {
-          if (access.isOwner([from, call.callerPn].filter(Boolean))) continue // el owner no se rechaza
+          if (access.isOwner([from, call.callerPn].filter(Boolean))) continue // owner tidak ditolak
           await sock.rejectCall(call.id, from)
-          await sock.sendMessage(from, { text: '📵 El bot no acepta llamadas. Por favor, escribe por chat.' }).catch(() => {})
+          await sock.sendMessage(from, { text: '📵 Bot tidak menerima panggilan. Silakan chat saja.' }).catch(() => {})
           if (mode === 'block') await sock.updateBlockStatus(from, 'block').catch(() => {})
         } catch (e) { console.error('[anticall]', e.message) }
       }
@@ -48,9 +48,9 @@ export default {
     const arg = String(text || '').trim().toLowerCase().split(/\s+/)[0]
     const mode = ALIAS[arg] || arg
     if (!MODES[mode]) {
-      return reply(`*▢ ANTI-CALL*\nEstado: *${now}*\n${MODES[now]}\n\n${prefix}anticall off\n${prefix}anticall tolak\n${prefix}anticall block`)
+      return reply(`*▢ ANTI-CALL*\nStatus: *${now}*\n${MODES[now]}\n\n${prefix}anticall off\n${prefix}anticall tolak\n${prefix}anticall block`)
     }
-    if (mode === now) return reply(`･ﾟ✦ Anti-call ya está en *${mode}*.`)
+    if (mode === now) return reply(`･ﾟ✦ Anti-call sudah *${mode}*.`)
     config.set('anticall', mode)
     return reply(`･ﾟ✦ Anti-call: *${mode}*\n${MODES[mode]}`)
   }

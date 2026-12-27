@@ -1,12 +1,12 @@
 /*
- * Nombre del plugin: intro
- * Creador: JoooTzyh
- * Modificado para Lulli Bot, portado a Haimiya (CommonJS, store JSON propio)
- * Canal: https://whatsapp.com/channel/0029VbCMK1N35fLocOdiz00T
+ * Nama Plugins: intro
+ * Creator: JoooTzyh
+ * Modified for Lulli Bot, di-port ke Haimiya (CommonJS, store JSON sendiri)
+ * Channel: https://whatsapp.com/channel/0029VbCMK1N35fLocOdiz00T
  *
- * Uso   : .setintro <texto>   -> cambia la tarjeta de presentación del grupo (admin del grupo / owner)
- *         .intro              -> muestra la tarjeta de presentación
- * La tarjeta rich (botón de copiar) se intenta con AIRich si la librería de baileys lo tiene; si no, cae a texto normal.
+ * Pakai : .setintro <teks>   -> ganti kartu intro grup (admin grup / owner)
+ *         .intro             -> tampilkan kartu intro
+ * Kartu rich (tombol salin) dicoba lewat AIRich kalau library baileys-nya punya; kalau tidak ada, jatuh ke teks biasa.
  */
 const __dirname = import.meta.dirname
 import fs from 'fs'
@@ -14,7 +14,7 @@ import path from 'path'
 
 const FILE = path.join(__dirname, '..', '..', 'database', 'intro.json')
 const DEFAULT_INTRO =
-  '┌──── ✿ TARJETA DE PRESENTACIÓN ✿ ────┐\n│ Nombre :\n│ Edad   :\n│ Curso  :\n│ Origen :\n├──────────────────────────┤\n│  ¡Espero que te sientas a gusto! 🐣  │\n└──────────────────────────┘'
+  '┌──── ✿ KARTU INTRO ✿ ────┐\n│ Nama  :\n│ Umur  :\n│ Kelas :\n│ Asal  :\n├──────────────────────────┤\n│   Semoga betah ya! 🐣    │\n└──────────────────────────┘'
 
 function read() {
   try { const o = JSON.parse(fs.readFileSync(FILE, 'utf8')); return o && typeof o === 'object' ? o : {} } catch { return {} }
@@ -37,7 +37,7 @@ async function senderIsAdmin(sock, m) {
 
 async function sendRich(sock, m, body) {
   const mod = await import('@whiskeysockets/baileys')
-  if (typeof mod.AIRich !== 'function') throw new Error('AIRich no está disponible en esta librería de baileys')
+  if (typeof mod.AIRich !== 'function') throw new Error('AIRich tidak tersedia di library baileys ini')
   const rich = new mod.AIRich(sock)
   rich.addSection({
     view_model: {
@@ -60,7 +60,7 @@ export default {
   alias: ['setintro'],
   category: 'group',
   group: true,
-  desc: 'Tarjeta de presentación del grupo (#intro, #setintro <texto>)',
+  desc: 'Kartu intro grup (.intro, .setintro <teks>)',
 
   async run(ctx) {
     const { sock, m, text = '', command, reply, isOwner, prefix = '.' } = ctx
@@ -68,22 +68,22 @@ export default {
     const cur = data[m.chat] || {}
 
     if (command === 'setintro') {
-      if (!isOwner && !(await senderIsAdmin(sock, m))) return reply('❌ Solo un admin del grupo o el owner del bot puede cambiar la presentación.')
+      if (!isOwner && !(await senderIsAdmin(sock, m))) return reply('❌ Hanya Admin grup atau Owner bot yang bisa mengubah intro.')
       const body = String(text).trim()
       if (!body) {
-        return reply(`¡Formato incorrecto!\n\nEscribe *${prefix}setintro <texto_intro>*\n\nEjemplo:\n*${prefix}setintro*\n¡Hola a todos, bienvenidos al grupo!\nNo olviden leer la descripción.`)
+        return reply(`Format salah!\n\nKetik *${prefix}setintro <teks_intro>*\n\nContoh:\n*${prefix}setintro*\nHalo semua, selamat datang di grup!\nJangan lupa baca deskripsi ya.`)
       }
       data[m.chat] = { ...cur, introText: body }
       write(data)
-      return reply(`✅ *¡Presentación del grupo actualizada!*\n\nEscribe *${prefix}intro* para ver el resultado.`)
+      return reply(`✅ *Intro grup berhasil diperbarui!*\n\nKetik *${prefix}intro* untuk melihat hasilnya.`)
     }
 
     const body = cur.introText || DEFAULT_INTRO
     try {
       await sendRich(sock, m, body)
     } catch (e) {
-      console.warn('[intro] AIRich falló, usando texto normal:', e.message)
-      await reply(`📋 *TARJETA DE PRESENTACIÓN*\n\n${body}`)
+      console.warn('[intro] AIRich gagal, pakai fallback teks:', e.message)
+      await reply(`📋 *KARTU INTRO*\n\n${body}`)
     }
   }
 }

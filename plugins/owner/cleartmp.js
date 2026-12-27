@@ -1,4 +1,4 @@
-// #cleartmp — borra archivos basura de database/tmp
+// .cleartmp — hapus file sampah di database/tmp
 const __dirname = import.meta.dirname
 import fs from 'fs'
 import path from 'path'
@@ -7,7 +7,7 @@ export default {
   name: 'cleartmp',
   category: 'owner',
   owner: true,
-  desc: 'Limpiar la carpeta database/tmp',
+  desc: 'Bersihkan folder database/tmp',
 
   async run({ reply }) {
     const dir = path.join(__dirname, '..', '..', 'database', 'tmp')
@@ -17,6 +17,6 @@ export default {
         try { fs.rmSync(path.join(dir, f), { recursive: true, force: true }); deleted++ } catch {}
       }
     }
-    await reply(`✓ Se limpiaron ${deleted} archivos basura de la carpeta tmp.`)
+    await reply(`✓ Berhasil membersihkan ${deleted} file sampah di folder tmp.`)
   }
 }

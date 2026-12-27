@@ -1,4 +1,4 @@
-// #ping / #uptime / #status — tarjeta HTML (uptime en vivo, ping, RAM, CPU) | si falla o está desactivada -> caja de texto ordenada
+// .ping / .uptime / .status — kartu HTML (uptime hidup, ping, RAM, CPU) | gagal / dimatikan -> kotak teks rapi
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 import os from 'os'
@@ -10,15 +10,15 @@ const bar = (pct, n = 10) => { const f = Math.max(0, Math.min(n, Math.round((pct
 
 export default {
   name: 'ping',
-  alias: ['speed', 'uptime', 'runtime'], // #status = función aparte (solo owner)
+  alias: ['speed', 'uptime', 'runtime'], // .status = fitur terpisah (khusus owner)
   category: 'main',
-  desc: 'Ver ping, uptime, RAM y CPU del bot',
+  desc: 'Cek ping, uptime, RAM & CPU bot',
 
   async run(ctx) {
     const { m, reply } = ctx
-    const html = String(config.get('richMenu')).toLowerCase() !== 'false' && (require('../../lib/uimode').isRich() || String(config.get('menuHtml')) === 'true') // tarjeta: modo rich, o forzado con menuHtml = true
+    const html = String(config.get('richMenu')).toLowerCase() !== 'false' && (require('../../lib/uimode').isRich() || String(config.get('menuHtml')) === 'true') // kartu: mode rich, atau dipaksa lewat menuHtml = true
     if (html && (ctx.sock && ctx.sock.platform || 'whatsapp') === 'whatsapp') {
-      try { if (await require('../../lib/neonmenu').sendStatus(ctx)) return } catch (e) { console.log('[ping] tarjeta falló, usando texto:', e.message) }
+      try { if (await require('../../lib/neonmenu').sendStatus(ctx)) return } catch (e) { console.log('[ping] kartu gagal, pakai teks:', e.message) }
     }
     const t = Date.now()
     const total = os.totalmem(), rss = process.memoryUsage().rss
@@ -30,13 +30,13 @@ export default {
     let ping = ts ? Date.now() - ts * 1000 : NaN
     if (!Number.isFinite(ping) || ping < 0 || ping > 30000) ping = Date.now() - t
     ping = Math.max(1, Math.round(ping))
-    const label = ping < 300 ? 'rápido' : ping < 900 ? 'normal' : 'lento'
+    const label = ping < 300 ? 'cepat' : ping < 900 ? 'normal' : 'lambat'
     await reply([
-      `╭┈┈⬡「 *${smallcaps('estado del bot')}* 」`,
+      `╭┈┈⬡「 *${smallcaps('status bot')}* 」`,
       `┃ ✧ ${smallcaps('ping')}    : ${ping} ms (${label})`,
       `┃ ✧ ${smallcaps('uptime')}  : ${runtime(process.uptime())}`,
-      `┃ ✧ ${smallcaps('memoria')} : ${Math.round(rss / 1048576)} MB  ${bar(ramPct)} ${ramPct}%`,
-      `┃ ✧ ${smallcaps('cpu')}     : ${bar(cpuPct)} ${cpuPct}% (${cores} núcleos)`,
+      `┃ ✧ ${smallcaps('memori')}  : ${Math.round(rss / 1048576)} MB  ${bar(ramPct)} ${ramPct}%`,
+      `┃ ✧ ${smallcaps('cpu')}     : ${bar(cpuPct)} ${cpuPct}% (${cores} core)`,
       `┃ ✧ ${smallcaps('node')}    : ${process.version}`,
       '╰┈┈┈┈┈┈┈┈⬡'
     ].join('\n'))

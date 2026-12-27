@@ -1,0 +1,9 @@
+VARIAN BAILEYS HAIMIYAAI
+======================
+Perubahan hanya di package.json:
+  @whiskeysockets/baileys  -> npm:haimiyasync-baileys@1.5.3   (sebelumnya npm:@itsliaaa/baileys@latest)
+  @itsliaaa/baileys        -> latest (dipasang berdampingan; dipakai lib/voip.js untuk .playcall dan lib/baileys-compat.js untuk fungsi ekstra)
+  optionalDependencies     -> @roamhq/wrtc, @zapo-js/voip (kebutuhan panggilan grup haimiyaai, belum dipakai plugin apa pun)
+
+Cara pasang: hapus folder node_modules dan package-lock.json, lalu jalankan npm install.
+Kembali ke semula: pakai zip haimiya_md_full_playcall_haimiya.zip.

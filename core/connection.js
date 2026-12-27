@@ -1,4 +1,4 @@
-// Conexión de WhatsApp: crear socket, reconectar, anti-logout, watchdog
+// Koneksi WhatsApp: buat socket, reconnect, anti-logout, watchdog
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 import fs from 'fs'
@@ -16,24 +16,24 @@ import { listen } from './messages.js'
 const SESSION = path.join(import.meta.dirname, '..', 'session')
 const logger = pino({ level: 'silent' })
 
-let logoutRetries = 0              // anti-logout: 401 se reintenta antes de mover la sesión
-let reconnectDelay = 3000          // backoff: 3s -> 6s -> 12s ... máximo 60s, se reinicia al conectar
-let starting = false               // evita que dos start() se ejecuten a la vez
-let lastOpenAt = Date.now()        // base del watchdog
+let logoutRetries = 0              // anti-logout: 401 dicoba ulang dulu sebelum sesi dipindah
+let reconnectDelay = 3000          // backoff: 3s -> 6s -> 12s ... maksimal 60s, reset saat konek
+let starting = false               // cegah dua start() jalan bersamaan
+let lastOpenAt = Date.now()        // dasar watchdog
 let connected = false
-let awaitingPair = false           // nunca se ha vinculado: el watchdog no debe reiniciar
-// Watchdog: si sigue desconectado > 10 minutos sin recuperarse, salir para que el panel reinicie el proceso limpio.
-// Vigilar memoria: mediante global.maxMemoryMB (settings.js; 0 = solo registrar advertencia).
+let awaitingPair = false           // belum pernah pairing: watchdog jangan restart
+// Watchdog: kalau terputus > 10 menit tanpa pulih, keluar supaya panel me-restart proses bersih.
+// Pantau memori: lewat global.maxMemoryMB (settings.js; 0 = hanya catat peringatan).
 setInterval(() => {
   const mb = Math.round(process.memoryUsage().rss / 1048576)
   const cap = Number(global.maxMemoryMB) || 0
-  if (cap && mb > cap) { console.error(`[estabilizador] memoria ${mb}MB > límite ${cap}MB — reinicio limpio`); process.exit(1) }
+  if (cap && mb > cap) { console.error(`[stabil] memori ${mb}MB > batas ${cap}MB — restart bersih`); process.exit(1) }
   if (!connected && !awaitingPair && Date.now() - lastOpenAt > 10 * 60 * 1000 && String(global.platform || 'whatsapp') !== 'telegram') {
-    console.error('[estabilizador] 10 minutos sin conexión — reinicio limpio'); process.exit(1)
+    console.error('[stabil] 10 menit tidak terhubung — restart bersih'); process.exit(1)
   }
 }, 60000).unref()
 
-// ── fetchLatestBaileysVersion con timeout de 8 s (paneles que bloquean GitHub se quedan colgados) ──
+// ── fetchLatestBaileysVersion dengan timeout 8 s (panel yang blok GitHub jadi gantung) ──
 async function getWaVersion() {
   try {
     const res = await Promise.race([
@@ -42,12 +42,12 @@ async function getWaVersion() {
     ])
     return res.version
   } catch (err) {
-    console.log('[bot] no se pudo obtener la última versión de WA, se usa la versión incluida de Baileys:', err.message)
+    console.log('[bot] gagal ambil versi WA terbaru, pakai versi bawaan Baileys:', err.message)
     return undefined
   }
 }
 
-// ── pickBrowser: siempre web (como Deluxe Assistant). La identidad Android hace que el Voice Chat de grupo no se detecte ──
+// ── pickBrowser: selalu web (seperti Haimiya MD). Identitas Android bikin Voice Chat grup tidak terdeteksi ──
 function pickBrowser() {
   return Browsers.ubuntu ? Browsers.ubuntu('Chrome') : ['Ubuntu', 'Chrome', '22.04.4']
 }
@@ -59,9 +59,9 @@ async function start() {
 }
 
 async function startInner() {
-  banner.print() // solo se muestra una vez
+  banner.print() // hanya tampil sekali
   let { state, saveCreds } = await useMultiFileAuthState(SESSION)
-  // restos de un pairing fallido (aún sin vincular) provocan login 401, así que se limpian primero
+  // sisa pairing yang gagal (belum tertaut) membuat login 401, jadi dibersihkan dulu
   if (!state.creds.registered && !state.creds.account) {
     if (state.creds.me) {
       fs.rmSync(SESSION, { recursive: true, force: true })
@@ -72,7 +72,7 @@ async function startInner() {
   }
   const version = await getWaVersion()
 
-  // makeCacheableSignalKeyStore: signal key en caché de memoria → más estable, reduce I/O al descifrar mensajes
+  // makeCacheableSignalKeyStore: signal key di-cache di memori → lebih stabil, kurangi I/O saat decrypt pesan
   const authKeys = makeCacheableSignalKeyStore
     ? makeCacheableSignalKeyStore(state.keys, logger)
     : state.keys
@@ -84,7 +84,7 @@ async function startInner() {
     browser: pickBrowser(),
     printQRInTerminal: false,
     markOnlineOnConnect: false,
-    syncFullHistory: false,        // arranque más rápido, menos RAM
+    syncFullHistory: false,        // start lebih cepat, hemat RAM
     connectTimeoutMs: 60000,
     keepAliveIntervalMs: 25000,
     defaultQueryTimeoutMs: 60000,
@@ -108,51 +108,51 @@ async function startInner() {
   sock.ev.on('creds.update', saveCreds)
 
   awaitingPair = !sock.authState.creds.registered
-  let dead = false // true cuando este socket se desconecta
+  let dead = false // true setelah socket ini putus
 
   sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
     if (connection === 'open') {
-      console.log('[bot] conectado como', sock.user?.id)
+      console.log('[bot] terhubung sebagai', sock.user?.id)
       connected = true; awaitingPair = false; lastOpenAt = Date.now(); reconnectDelay = 3000; logoutRetries = 0
       resetPair()
-      try { const c = require('../lib/claimowner').newCode(); console.log(`[bot] Código de reclamo de owner: ${c} (30 minutos) — envíalo al bot por chat privado: .claimowner ${c}`) } catch {}
+      try { const c = require('../lib/claimowner').newCode(); console.log(`[bot] Kode klaim owner: ${c} (30 menit) — kirim ke bot lewat chat pribadi: .claimowner ${c}`) } catch {}
       require('../lib/autojoin').run(sock).catch((e) => console.error('[autojoin]', e && e.message))
     }
     if (connection === 'close') {
       connected = false
       dead = true
       const code = lastDisconnect?.error?.output?.statusCode
-      // descartar completamente el socket viejo para que sus listeners y timers no se acumulen en cada reconexión
+      // buang socket lama sepenuhnya supaya listener & timer-nya tidak menumpuk tiap reconnect
       try { sock.ev.removeAllListeners() } catch {}
       try { sock.end(undefined) } catch {}
       if (code === DisconnectReason.loggedOut && logoutRetries < 3) {
         logoutRetries++
         reconnectDelay = 10000 * logoutRetries
-        console.log(`[anti-logout] se recibió 401, sesión conservada. Intento ${logoutRetries}/3`)
+        console.log(`[anti-logout] dapat 401, sesi dipertahankan. Percobaan ${logoutRetries}/3`)
       } else if (code === DisconnectReason.loggedOut) {
         const backup = `${SESSION}.logout-${Date.now()}`
         try { fs.renameSync(SESSION, backup) } catch {}
-        console.log(`[bot] logout permanente, sesión anterior guardada en ${backup}. Vinculando de nuevo…`)
+        console.log(`[bot] logout permanen, sesi lama disimpan di ${backup}. Pairing ulang…`)
         logoutRetries = 0
-        clearPairNumber() // pedir número de nuevo después del logout
+        clearPairNumber() // minta nomor ulang setelah logout
         reconnectDelay = 3000
       } else if (code === DisconnectReason.connectionReplaced) {
-        console.error('[bot] sesión usada por otro dispositivo/proceso (440) — esperando 30 segundos para reintentar')
+        console.error('[bot] sesi dipakai perangkat/proses lain (440) — tunggu 30 detik lalu coba lagi')
         reconnectDelay = 30000
       } else if (code === DisconnectReason.restartRequired) {
-        reconnectDelay = 500 // normal después del pairing, reconectar de inmediato
+        reconnectDelay = 500 // normal setelah pairing, langsung sambung
       } else {
         reconnectDelay = Math.min(60000, Math.round(reconnectDelay * 1.7))
       }
       resetPair()
-      console.log(`[bot] desconectado (código ${code ?? '?'}), reconectando en ${(reconnectDelay / 1000).toFixed(1)}s`)
-      setTimeout(() => start().catch((e) => console.error('[bot] fallo al iniciar:', e && e.message)), reconnectDelay)
+      console.log(`[bot] terputus (kode ${code ?? '?'}), sambung ulang dalam ${(reconnectDelay / 1000).toFixed(1)}s`)
+      setTimeout(() => start().catch((e) => console.error('[bot] start gagal:', e && e.message)), reconnectDelay)
     }
   })
 
   listen(sock)
 
-  // Se llama después de instalar los listeners. Un socket ya muerto no se usa para pedir código otra vez.
+  // Dipanggil setelah listener terpasang. Socket yang sudah mati tidak dipakai minta kode lagi.
   if (!sock.authState.creds.registered) {
     await requestPairing({
       requestPairingCode: (...args) => dead ? new Promise(() => {}) : sock.requestPairingCode(...args)

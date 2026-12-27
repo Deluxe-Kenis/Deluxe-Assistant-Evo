@@ -1,12 +1,12 @@
 // cr: Haimiya MD
 /*
- * Plugin : antitagsw — protege al bot de quienes etiquetan (tag) su número en estados de WhatsApp.
- * Uso    : #antitagsw            -> ver estado
- *          #antitagsw on|off     -> activar / desactivar (global, todos los chats privados)
- *          #antitagsw block      -> el que etiqueta queda bloqueado al instante   [por defecto]
- *          #antitagsw warn       -> solo advertencia (máx. 1 vez por hora por persona)
- * Requisito : solo owner. El owner nunca se ve afectado.
- * Enforce: lib/group/guard.js (enforceDm, llamado desde handler.js para chats privados).
+ * Plugin : antitagsw — lindungi bot dari orang yang menandai (tag) nomor bot di status WhatsApp.
+ * Pakai  : .antitagsw            -> lihat status
+ *          .antitagsw on|off     -> nyalakan / matikan (berlaku global, semua chat pribadi)
+ *          .antitagsw block      -> pengirim tag langsung diblokir   [bawaan]
+ *          .antitagsw warn       -> hanya diperingatkan (maks 1x per jam per orang)
+ * Syarat : khusus owner. Owner tidak pernah terkena.
+ * Enforce: lib/group/guard.js (enforceDm, dipanggil dari handler.js untuk chat pribadi).
  */
 import guard from '../../lib/group/guard.js'
 
@@ -15,27 +15,27 @@ export default {
   name: 'antitagsw',
   alias: ['antitagstatus', 'antitagswkick'],
   category: 'group',
-  desc: 'Anti etiqueta de grupo en estados WA (grupo: #antitagsw on|off, delete|kick) / bloquear a quien etiqueta al bot (chat privado, owner)',
+  desc: 'Anti tag grup ke status WA (grup: .antitagsw on|off, delete|kick) / blokir yang tag bot (chat pribadi, owner)',
 
   async run({ sock, m, text, reply, prefix, isOwner, command }) {
     let arg = text.trim().toLowerCase().replace(/\s+/g, ' ')
     const withAdmin = m.isGroup && /^on (--|—) ?admin$/.test(arg)
     if (withAdmin) arg = 'on'
 
-    // ── En GRUPO: por grupo, solo admin del grupo / owner ──
+    // ── Di GRUP: per grup, khusus admin grup / owner ──
     if (m.isGroup) {
       const cfg = guard.get(m.chat, 'antitagsw')
       const status = () => [
-        `*ANTITAGSW GRUPO* — ${cfg.on ? '🟢 activo' : '⚪ inactivo'}`,
-        `• Acción : ${cfg.action === 'kick' ? 'borrar + 3 avisos y expulsar' : 'borrar mensaje'}`,
+        `*ANTITAGSW GRUP* — ${cfg.on ? '🟢 aktif' : '⚪ nonaktif'}`,
+        `• Aksi : ${cfg.action === 'kick' ? 'hapus + peringatan 3x lalu kick' : 'hapus pesan'}`,
         '',
-        `• Afecta : ${cfg.admin ? 'todos los miembros, incluidos admins' : 'solo a no-admins'}`,
+        `• Kena : ${cfg.admin ? 'semua anggota termasuk admin' : 'non-admin saja'}`,
         `${prefix}antitagsw on|off`,
         `${prefix}antitagsw on --admin`,
         `${prefix}antitagsw delete | kick`,
-        `${prefix}antitagswkick  (activa directamente el modo kick)`,
+        `${prefix}antitagswkick  (langsung aktif mode kick)`,
         '',
-        'Borra mensajes de "etiqueta de grupo en estado WA". El owner del bot nunca se ve afectado; los admins del grupo solo en modo --admin. El bot debe ser admin.'
+        'Menghapus pesan "tag grup ke status WA". Owner bot tidak terkena; admin grup hanya kena di mode --admin. Bot harus admin.'
       ].join('\n')
       if (/^test( |$)/.test(arg)) {
         const chk = await guard.requireAdmin(sock, m, isOwner)
@@ -43,42 +43,42 @@ export default {
         const n = arg.split(' ')[1]
         const min = n === 'off' ? 0 : Math.min(Math.max(parseInt(n) || 5, 1), 30)
         guard.setTest(m.chat, min)
-        return reply(min ? `🧪 Modo prueba activo ${min} minutos. Owner/admin también afectados (solo borra mensajes, sin kick). Asegúrate de tener #antitagsw on y al bot como admin. Desactivar: ${prefix}antitagsw test off` : '🧪 Modo prueba desactivado.')
+        return reply(min ? `🧪 Mode tes aktif ${min} menit. Owner/admin ikut kena (hanya hapus pesan, tanpa kick). Pastikan .antitagsw on dan bot admin. Matikan: ${prefix}antitagsw test off` : '🧪 Mode tes dimatikan.')
       }
       let patch = { on: { on: true, admin: withAdmin }, off: { on: false }, delete: { action: 'delete' }, hapus: { action: 'delete' }, kick: { action: 'kick', on: true } }[arg]
       if (command === 'antitagswkick' && !arg) patch = { action: 'kick', on: true }
       if (command === 'antitagswkick' && arg === 'off') patch = { on: false }
       if (!patch) {
         const meta = await sock.groupMetadata(m.chat).catch(() => null)
-        const botAdm = meta ? (guard.botIsAdmin(sock, meta) ? '✅ sí' : '❌ NO es admin (no se pueden borrar mensajes)') : '?'
-        return reply(status() + `\n\nBot admin del grupo: ${botAdm}`)
+        const botAdm = meta ? (guard.botIsAdmin(sock, meta) ? '✅ ya' : '❌ BUKAN admin (pesan tidak bisa dihapus)') : '?'
+        return reply(status() + `\n\nBot admin grup: ${botAdm}`)
       }
       const check = await guard.requireAdmin(sock, m, isOwner)
       if (check.error) return reply(`❌ ${check.error}`)
       const next = guard.set(m.chat, 'antitagsw', patch)
-      let msg = `✅ Antitagsw ${next.on ? 'activo' : 'inactivo'} • acción ${next.action === 'kick' ? 'borrar + 3 avisos y expulsar' : 'borrar mensaje'}.`
-      if (next.on && !check.botAdmin) msg += '\n\n⚠️ El bot aún no es admin del grupo, así que todavía no puede borrar mensajes. Hazlo admin primero.'
+      let msg = `✅ Antitagsw ${next.on ? 'aktif' : 'nonaktif'} • aksi ${next.action === 'kick' ? 'hapus + peringatan 3x lalu kick' : 'hapus pesan'}.`
+      if (next.on && !check.botAdmin) msg += '\n\n⚠️ Bot belum jadi admin grup, jadi belum bisa menghapus pesan. Jadikan bot admin dulu.'
       return reply(msg)
     }
 
-    // ── En CHAT PRIVADO: global, solo owner (personas que etiquetan el número del bot en estados) ──
-    if (!isOwner) return reply('❌ En chat privado es solo para el owner del bot. Para grupos, usa este comando dentro del grupo.')
+    // ── Di CHAT PRIBADI: global, khusus owner (orang yang tag nomor bot di status) ──
+    if (!isOwner) return reply('❌ Di chat pribadi khusus owner bot. Untuk grup, pakai perintah ini di dalam grup.')
     const status = () => {
       const c = guard.getGlobal()
       return [
-        `*ANTITAGSW (CHAT PRIVADO)* — ${c.on ? '🟢 activo' : '⚪ inactivo'}`,
-        `• Acción : ${c.action === 'warn' ? 'advertencia' : 'bloqueo'}`,
+        `*ANTITAGSW (CHAT PRIBADI)* — ${c.on ? '🟢 aktif' : '⚪ nonaktif'}`,
+        `• Aksi : ${c.action === 'warn' ? 'peringatan' : 'blokir'}`,
         '',
         `${prefix}antitagsw on|off`,
         `${prefix}antitagsw block | warn`,
         '',
-        'Aplica a quienes etiquetan el número del bot en estados. El owner no se ve afectado.',
-        'Para el anti etiqueta de estados en grupos, ejecuta este comando dentro del grupo.'
+        'Berlaku untuk orang yang menandai nomor bot di status. Owner tidak terkena.',
+        'Untuk anti tag status di grup, jalankan perintah ini di dalam grup.'
       ].join('\n')
     }
     const map = { on: { on: true }, off: { on: false }, block: { action: 'block' }, blokir: { action: 'block' }, warn: { action: 'warn' } }
     if (!map[arg]) return reply(status())
     const c = guard.setGlobal(map[arg])
-    return reply(`✅ Antitagsw ${c.on ? 'activo' : 'inactivo'} • acción ${c.action === 'warn' ? 'advertencia' : 'bloqueo'}.`)
+    return reply(`✅ Antitagsw ${c.on ? 'aktif' : 'nonaktif'} • aksi ${c.action === 'warn' ? 'peringatan' : 'blokir'}.`)
   }
 }

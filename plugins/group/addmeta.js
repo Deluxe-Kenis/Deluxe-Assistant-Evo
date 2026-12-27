@@ -1,6 +1,6 @@
-// Añadir Meta AI al grupo (owner, solo grupos, el bot debe ser admin).
+// Tambah Meta AI ke grup (owner, khusus grup, bot harus admin).
 //   .addmeta  |  .addai
-// Adaptado del plugin ESM (run(a, e)) al formato reze-md (run(ctx)).
+// Disesuaikan dari plugin ESM (run(a, e)) ke format reze-md (run(ctx)).
 import mod from '../../lib/group/moderation.js'
 
 const META_AI_JID = '867051314767696@bot'
@@ -12,31 +12,31 @@ export default {
   category: 'group',
   owner: true,
   group: true,
-  desc: 'Añadir Meta AI al grupo (owner, el bot debe ser admin)',
+  desc: 'Tambah Meta AI ke grup (owner, bot harus admin)',
 
   async run({ sock, m, reply }) {
     if (typeof sock?.groupParticipantsUpdate !== 'function') {
-      return reply('✗ La función para añadir miembros no está disponible en el socket del bot.')
+      return reply('✗ Fungsi penambahan anggota tidak tersedia pada socket bot.')
     }
 
-    // Owner ya pasó el filtro del handler; aquí solo se comprueba que el bot sea admin.
+    // Owner sudah lolos gate di handler; di sini hanya cek bot admin.
     const check = await mod.requireAdmin(sock, m, true)
     if (check.error) return reply(`✗ ${check.error}`)
-    if (!check.botAdmin) return reply('✗ El bot primero debe ser admin del grupo.')
+    if (!check.botAdmin) return reply('✗ Bot harus jadi admin grup dulu.')
 
     try {
-      await reply('⏳ Intentando añadir Meta AI al grupo...')
+      await reply('⏳ Sedang mencoba menambahkan Meta AI ke grup...')
       const res = await sock.groupParticipantsUpdate(m.chat, [META_AI_JID], 'add')
       const ok = (Array.isArray(res) ? res : [res]).some((r) => Number(r?.status) === 200)
       const detail = JSON.stringify(res, null, 2)
 
       const text = ok
-        ? `✓ *Solicitud para añadir a Meta AI enviada correctamente.*\n\nJID: \`${META_AI_JID}\`\n\nResultado:\n${detail}`
-        : `✗ *Meta AI no se ha podido añadir todavía.*\n\nResultado:\n${detail || 'WhatsApp no dio detalles.'}`
+        ? `✓ *Permintaan penambahan Meta AI berhasil.*\n\nJID: \`${META_AI_JID}\`\n\nResult:\n${detail}`
+        : `✗ *Meta AI belum berhasil ditambahkan.*\n\nResult:\n${detail || 'Tidak ada detail dari WhatsApp.'}`
       return sock.sendMessage(m.chat, { text }, { quoted: m.msg })
     } catch (e) {
       console.error('[ADDMETA ERROR]', e)
-      return reply(`✗ No se pudo añadir a Meta AI.\n\nCausa: ${String(e?.message || e)}`)
+      return reply(`✗ Gagal menambahkan Meta AI.\n\nPenyebab: ${String(e?.message || e)}`)
     }
   }
 }

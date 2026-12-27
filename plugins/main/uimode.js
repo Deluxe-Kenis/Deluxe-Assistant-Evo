@@ -1,4 +1,4 @@
-// #uimode — elige la apariencia del bot (port de Haimiya MD): rich (tarjetas HTML) o text (texto normal)
+// .uimode — pilih tampilan bot (port Haimiya MD): rich (kartu HTML) atau text (teks biasa)
 import uimode from '../../lib/uimode.js'
 import config from '../../lib/config.js'
 
@@ -7,7 +7,7 @@ export default {
   name: 'uimode',
   alias: ['modetampilan', 'tampilanbot'],
   category: 'main',
-  desc: 'Ver o cambiar la apariencia del bot: default (menú de Haimiya), rich (tarjetas HTML), button (botones interactivos) o text',
+  desc: 'Lihat / ganti tampilan bot: default (menu bawaan Haimiya), rich (kartu HTML), button (tombol interaktif) atau text',
   usage: 'uimode default | rich | button | text',
 
   async run({ args, reply, prefix, isOwner }) {
@@ -16,25 +16,25 @@ export default {
 
     if (!sub) {
       return reply([
-        '🎛️ *MODO DE APARIENCIA*',
-        `Actual: *${now.toUpperCase()}*`,
-        `Tema de tarjeta del menú: *${config.get('menuTheme') || 'reze'}*`,
+        '🎛️ *MODE TAMPILAN*',
+        `Saat ini: *${now.toUpperCase()}*`,
+        `Tema kartu menu: *${config.get('menuTheme') || 'reze'}*`,
         '',
-        `• ${prefix}uimode default — menú de Haimiya (limpio, tarjeta de cabecera + botones)`,
-        `• ${prefix}uimode rich — menú y todas las respuestas como tarjetas HTML`,
-        `• ${prefix}uimode button — menú y todas las respuestas como mensajes con botones interactivos`,
-        `• ${prefix}uimode text — menú y respuestas en texto normal`,
-        `• ${prefix}menutema — cambia el color de la tarjeta (owner)`,
+        `• ${prefix}uimode default — menu bawaan Haimiya (bersih, kartu header + tombol)`,
+        `• ${prefix}uimode rich — menu & semua balasan jadi kartu HTML`,
+        `• ${prefix}uimode button — menu & semua balasan jadi pesan bertombol interaktif`,
+        `• ${prefix}uimode text — menu & balasan teks biasa`,
+        `• ${prefix}menutema — ganti warna kartu (owner)`,
         '',
-        `Forzar una vez: ${prefix}menu rich  /  ${prefix}menu text`
+        `Paksa sekali: ${prefix}menu rich  /  ${prefix}menu text`
       ].join('\n'))
     }
 
-    if (!isOwner) return reply('Solo el owner puede cambiar el modo de apariencia.')
+    if (!isOwner) return reply('Hanya owner yang boleh mengganti mode tampilan.')
     const m = uimode.set(sub)
-    if (!m) return reply(`La opción "${sub}" no es válida. Usa: ${prefix}uimode default | rich | button | text`)
-    // #uimode rich debe activar de verdad el menú de tarjetas: quita el interruptor richMenu=false (settings.js / #set richMenu false)
+    if (!m) return reply(`Pilihan "${sub}" tidak dikenal. Pakai: ${prefix}uimode default | rich | button | text`)
+    // .uimode rich harus benar-benar mengaktifkan menu kartu: buang saklar richMenu=false (settings.js / .set richMenu false)
     if (m === 'rich') config.set('richMenu', true)
-    return reply(`✅ Apariencia: *${m.toUpperCase()}* — ${m === 'default' ? 'menú de Haimiya (las respuestas a comandos siguen el modo anterior)' : m === 'rich' ? 'menú y respuestas como tarjetas HTML' : m === 'button' ? 'menú y respuestas como mensajes con botones interactivos' : 'respuestas en texto normal'}.\nEscribe ${prefix}menu para ver el resultado. Se aplica al instante, sin reiniciar.`)
+    return reply(`✅ Tampilan: *${m.toUpperCase()}* — ${m === 'default' ? 'menu bawaan Haimiya (balasan perintah tetap sesuai mode sebelumnya)' : m === 'rich' ? 'menu & balasan jadi kartu HTML' : m === 'button' ? 'menu & balasan jadi pesan bertombol interaktif' : 'balasan teks biasa'}.\nKetik ${prefix}menu untuk melihat hasilnya. Berlaku langsung, tanpa restart.`)
   }
 }

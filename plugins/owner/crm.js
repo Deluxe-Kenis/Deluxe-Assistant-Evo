@@ -1,17 +1,17 @@
-// CRM (relay message) — movido de Haimiya MD, adaptado al formato de plugin REZE.
-//   #crm  [--clean] [--file]  (responde a un mensaje)  -> código  sock.relayMessage(m.chat, {...}, {})
-//                                               --clean: quita miniatura y contextInfo
-//                                               --file : lo entrega como relay.js (formato JSON antiguo)
-//   #crm2                      (responde a un mensaje)  -> reenvía ese mensaje + archivo <Tipo>.js con su código
-//   #crm-snipp                 (responde a un mensaje)  -> reenvía ese mensaje + su código como bloque de texto
-//   #runcrm  (alias runcrm2, runcrm2-snipp)   -> responde a texto/archivo de código (o relay.js) -> reenvía el mensaje
-// El parser de #runcrm solo acepta objetos literales (sin eval/funciones), así que es seguro frente a código arbitrario.
+// CRM (relay message) — dipindah dari Haimiya MD, disesuaikan ke format plugin REZE.
+//   .crm  [--clean] [--file]  (reply pesan)  -> kode  sock.relayMessage(m.chat, {...}, {})
+//                                               --clean: buang thumbnail & contextInfo
+//                                               --file : keluarkan sebagai relay.js (format JSON lama)
+//   .crm2                      (reply pesan)  -> kirim ulang pesan itu + file <Tipe>.js berisi kodenya
+//   .crm-snipp                 (reply pesan)  -> kirim ulang pesan itu + kodenya sebagai blok teks
+//   .runcrm  (alias runcrm2, runcrm2-snipp)   -> reply teks/file kode (atau relay.js) -> pesan dikirim ulang
+// Parser .runcrm hanya menerima objek literal (tanpa eval/fungsi), jadi aman dari kode sembarang.
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 import vm from 'vm'
 const { generateWAMessageFromContent, jidNormalizedUser } = require('@whiskeysockets/baileys')
 
-const MAX_TEXT = 60000          // por encima de esto el código se envía como archivo
+const MAX_TEXT = 60000          // di atas ini kode dikirim sebagai file
 const MAX_FILE = 2 * 1024 * 1024
 const THUMB_KEYS = new Set(['jpegThumbnail', 'thumbnail', 'thumbnailDirectPath', 'thumbnailSha256', 'thumbnailEncSha256'])
 
@@ -35,7 +35,7 @@ function hasViewOnce(obj, seen = new WeakSet()) {
   return Object.values(obj).some((v) => hasViewOnce(v, seen))
 }
 
-// limpiar el mensaje hasta una estructura segura como literal
+// bersihkan pesan jadi struktur yang aman dijadikan literal
 function prune(node, clean) {
   if (node === null || node === undefined) return undefined
   if (isLong(node)) return longToNumber(node)
@@ -80,7 +80,7 @@ function buildCode(message) {
   return '=> sock.relayMessage(\n  m.chat,\n' + body + ',\n  {}\n)'
 }
 
-// ---------- parser seguro ----------
+// ---------- parser aman ----------
 function reviveBytes(v) {
   if (Array.isArray(v)) return v.map(reviveBytes)
   if (v && typeof v === 'object') {
@@ -95,28 +95,28 @@ function reviveBytes(v) {
 function parseRelayCode(raw) {
   const code = String(raw || '').trim()
   const mt = code.match(/^(?:=>\s*)?(?:sock|conn)\.relayMessage\(\s*(?:jid|m\.chat)\s*,\s*([\s\S]*?)\s*,\s*\{\s*\}\s*\)\s*;?$/)
-  if (!mt) throw new Error('Formato de código no reconocido. Debe ser: sock.relayMessage(m.chat, { ... }, {})')
+  if (!mt) throw new Error('Format kode tidak dikenali. Harus berbentuk: sock.relayMessage(m.chat, { ... }, {})')
   let lit = mt[1].trim()
-  if (!lit.startsWith('{')) throw new Error('El contenido de relay no es un objeto')
+  if (!lit.startsWith('{')) throw new Error('Isi relay bukan objek')
   // Buffer.from("...", "base64") -> { "$b64": "..." }
   lit = lit.replace(/Buffer\.from\(\s*("(?:[A-Za-z0-9+/=]*)")\s*,\s*"base64"\s*\)/g, '{"$b64":$1}')
   const stripped = lit
     .replace(/"(?:\\.|[^"\\\n])*"/g, '0')
     .replace(/[A-Za-z_$][A-Za-z0-9_$]*(?=\s*:)/g, '0')
     .replace(/\b(?:true|false|null|undefined)\b/g, '0')
-  if (!/^[\s{}\[\],:\-+.\d]*$/.test(stripped)) throw new Error('Código rechazado: contiene expresiones que no son un objeto literal')
+  if (!/^[\s{}\[\],:\-+.\d]*$/.test(stripped)) throw new Error('Kode ditolak: berisi ekspresi selain objek literal')
   const value = reviveBytes(vm.runInNewContext(`(${lit})`, Object.create(null), { timeout: 2000 }))
-  if (!value || typeof value !== 'object' || Array.isArray(value) || !Object.keys(value).length) throw new Error('El contenido de relay está vacío o no es válido')
+  if (!value || typeof value !== 'object' || Array.isArray(value) || !Object.keys(value).length) throw new Error('Isi relay kosong atau tidak valid')
   return value
 }
 
-// formato antiguo: relay.js { type:'bot-crm-relay', payload } -> solo JSON, sin eval
+// format lama: relay.js { type:'bot-crm-relay', payload } -> hanya JSON, tanpa eval
 function parseRelayFile(raw) {
   let t = String(raw || '').trim().replace(/^export\s+default\s+/i, '').replace(/^module\.exports\s*=\s*/i, '').replace(/;\s*$/, '').trim()
   let json
-  try { json = JSON.parse(t) } catch (e) { throw new Error('El archivo relay no es un JSON válido: ' + e.message) }
+  try { json = JSON.parse(t) } catch (e) { throw new Error('File relay bukan JSON yang valid: ' + e.message) }
   const payload = json?.payload || json?.message || json?.msg
-  if (!payload || typeof payload !== 'object') throw new Error('No se encontró el payload del relay.')
+  if (!payload || typeof payload !== 'object') throw new Error('Payload relay tidak ditemukan.')
   return reviveLegacy(payload)
 }
 const reviveLegacy = (v) => {
@@ -128,7 +128,7 @@ const reviveLegacy = (v) => {
   return v
 }
 
-// mensaje interactivo de relay.js antiguo: ordenar la estructura para que se rendericen los botones
+// interactive message dari relay.js lama: rapikan struktur supaya tombol dirender
 function fixInteractive(payload) {
   if (!payload.interactiveMessage) return payload
   const msg = JSON.parse(JSON.stringify(payload))
@@ -156,10 +156,10 @@ async function quotedCode(m) {
   const c = unwrap(q.message)
   const doc = c?.documentMessage
   if (doc) {
-    if (Number(doc.fileLength || 0) > MAX_FILE) throw new Error('Archivo demasiado grande (máx. 2 MB).')
+    if (Number(doc.fileLength || 0) > MAX_FILE) throw new Error('File terlalu besar (maks 2 MB).')
     const buf = await q.download()
-    if (!buf?.length) throw new Error('No se pudo descargar el archivo.')
-    if (buf.length > MAX_FILE) throw new Error('Archivo demasiado grande (máx. 2 MB).')
+    if (!buf?.length) throw new Error('Gagal mengunduh file.')
+    if (buf.length > MAX_FILE) throw new Error('File terlalu besar (maks 2 MB).')
     return Buffer.from(buf).toString('utf8')
   }
   return q.text || c?.conversation || c?.extendedTextMessage?.text || null
@@ -173,7 +173,7 @@ export default {
   category: 'owner',
   owner: true,
   platform: 'whatsapp',
-  desc: 'Relay de mensajes: crm (obtener código), crm2/crm-snipp, runcrm (reenviar desde código)',
+  desc: 'Relay pesan: crm (ambil kode), crm2/crm-snipp, runcrm (kirim ulang dari kode)',
 
   async run({ sock, m, command, args, text, reply, prefix }) {
     // ---------- RUN ----------
@@ -181,34 +181,34 @@ export default {
       try {
         const inline = m.text.replace(/^\S+\s*/, '').trim()
         const raw = inline || await quotedCode(m)
-        if (!raw) return reply(`Responde al código relay (texto / archivo .js de ${prefix}crm), y luego envía *${prefix}${command}*`)
+        if (!raw) return reply(`Reply kode relay (teks / file .js dari ${prefix}crm), lalu kirim *${prefix}${command}*`)
         const isLegacy = /^\s*(?:module\.exports\s*=|export\s+default\s+)?\s*\{[\s\S]*"type"\s*:\s*"bot-crm-relay"/.test(raw)
         const content = isLegacy ? fixInteractive(parseRelayFile(raw)) : parseRelayCode(raw)
         await relay(sock, m, content)
         return sock.sendMessage(m.chat, { react: { text: '✅', key: m.msg.key } }).catch(() => {})
       } catch (e) {
         console.error('[crm:run]', e)
-        return reply('❌ No se pudo ejecutar el CRM.\n\n' + (e.message || e))
+        return reply('❌ Gagal menjalankan CRM.\n\n' + (e.message || e))
       }
     }
 
     // ---------- CRM / CRM2 / CRM-SNIPP ----------
     const rawQ = m.quoted?.message
-    if (!rawQ) return reply(`Responde al mensaje del que quieres sacar el código, y luego envía *${prefix}${command}*${command === 'crm' ? '  [--clean] [--file]' : ''}`)
-    if (hasViewOnce(rawQ)) return reply('❌ No se puede obtener el código de un mensaje de ver una sola vez.')
+    if (!rawQ) return reply(`Reply pesan yang mau diambil kodenya, lalu kirim *${prefix}${command}*${command === 'crm' ? '  [--clean] [--file]' : ''}`)
+    if (hasViewOnce(rawQ)) return reply('❌ Pesan view-once tidak bisa diambil.')
     const clean = args.includes('--clean')
     const asFile = args.includes('--file')
 
     try {
       const content = unwrap(rawQ)
       const message = prune(content, clean)
-      if (!message || !Object.keys(message).length) return reply('El contenido del mensaje está vacío, no hay nada que obtener.')
+      if (!message || !Object.keys(message).length) return reply('Isi pesan kosong, tidak ada yang bisa diambil.')
 
       if (command === 'crm' && asFile) {
         const data = { type: 'bot-crm-relay', version: 1, createdAt: new Date().toISOString(), creator: global.botName || 'Haimiya MD', payload: JSON.parse(JSON.stringify(message)) }
         return sock.sendMessage(m.chat, {
           document: Buffer.from(`module.exports = ${JSON.stringify(data, null, 2)};\n`), mimetype: 'application/javascript', fileName: 'relay.js',
-          caption: `✅ *CRM creado correctamente*\nResponde a este archivo y luego envía *${prefix}runcrm*`
+          caption: `✅ *CRM berhasil dibuat*\nReply file ini lalu kirim *${prefix}runcrm*`
         }, { quoted: m.msg })
       }
 
@@ -216,12 +216,12 @@ export default {
 
       if (command === 'crm') {
         if (code.length > MAX_TEXT) {
-          return sock.sendMessage(m.chat, { document: Buffer.from(code), mimetype: 'text/javascript', fileName: 'crm.js', caption: `Código de ${code.length} caracteres enviado como archivo. Usa *--clean* para reducirlo.` }, { quoted: m.msg })
+          return sock.sendMessage(m.chat, { document: Buffer.from(code), mimetype: 'text/javascript', fileName: 'crm.js', caption: `Kode ${code.length} karakter dikirim sebagai file. Pakai *--clean* untuk memperkecil.` }, { quoted: m.msg })
         }
         return sock.sendMessage(m.chat, { text: code }, { quoted: m.msg })
       }
 
-      // crm2 / crm-snipp: primero reenvía el mensaje
+      // crm2 / crm-snipp: kirim ulang pesannya dulu
       const relayContent = typeof content.conversation === 'string' ? (({ conversation, ...rest }) => ({ ...rest, extendedTextMessage: { text: conversation } }))(content) : content
       await relay(sock, m, relayContent)
 
@@ -236,7 +236,7 @@ export default {
       return sock.sendMessage(m.chat, { react: { text: '✅', key: m.msg.key } }).catch(() => {})
     } catch (e) {
       console.error('[crm]', e)
-      return reply('❌ No se pudo crear el CRM.\n\n' + (e.message || e))
+      return reply('❌ Gagal membuat CRM.\n\n' + (e.message || e))
     }
   }
 }

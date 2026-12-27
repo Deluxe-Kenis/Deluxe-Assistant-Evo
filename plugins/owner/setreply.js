@@ -6,14 +6,14 @@ export default {
   alias: ['setreplystyle'],
   category: 'owner',
   owner: true,
-  desc: 'Cambiar el estilo de respuesta (v1|v2|v3|off)',
+  desc: 'Ganti gaya send reply (v1|v2|v3|off)',
 
   async run({ text, reply, config, prefix }) {
     const v = text.trim().toLowerCase()
     if (!STYLES.includes(v)) {
-      return reply(`Estilo actual: *${getStyle()}*\n\n${prefix}setreply v1 — tarjeta de documento con imagen\n${prefix}setreply v2 — native flow (sin imagen)\n${prefix}setreply v3 — vista previa de enlace con imagen\n${prefix}setreply off — texto normal`)
+      return reply(`Gaya sekarang: *${getStyle()}*\n\n${prefix}setreply v1 — kartu dokumen bergambar\n${prefix}setreply v2 — native flow (tanpa gambar)\n${prefix}setreply v3 — preview link bergambar\n${prefix}setreply off — teks biasa`)
     }
     config.set('replyStyle', v)
-    await reply(`Estilo de respuesta cambiado a *${v}*`)
+    await reply(`Reply style diganti ke *${v}*`)
   }
 }

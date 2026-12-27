@@ -1,17 +1,6 @@
 import './lib/egl.js'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
-import { execSync } from 'node:child_process'
-
-// Auto-update desde GitHub al iniciar
-try {
-  if (require('fs').existsSync('.git')) {
-    console.log('[git] Verificando actualizaciones...')
-    execSync('git pull origin main', { stdio: 'inherit' })
-  }
-} catch (e) {
-  console.log('[git] No se pudo actualizar automáticamente:', e.message)
-}
 
 import './settings.js'
 import loader from './lib/loader.js'

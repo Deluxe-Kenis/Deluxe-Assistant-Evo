@@ -1,9 +1,9 @@
-// Código de vinculación: visualización, backoff y solicitud de código
+// Pairing code: tampilan, backoff, dan permintaan kode
 import readline from 'readline'
 import banner from '../lib/banner.js'
 import { pairCode } from './pairlock.js'
 
-// ── Ayudantes ANSI (inline, sin dependencias extra) — portados de Reze MD ─────
+// ── ANSI helpers (inline, tanpa dep tambahan) — ported dari Reze MD ─────
 const pc = {
   pink:   (t) => `\u001b[1;38;2;255;110;199m${t}\u001b[0m`,
   purple: (t) => `\u001b[1;38;2;192;132;252m${t}\u001b[0m`,
@@ -14,7 +14,7 @@ const pc = {
   dim:    (t) => `\u001b[38;2;156;163;175m${t}\u001b[0m`
 }
 
-/** Caja de código de vinculación con degradado — portada de Reze MD */
+/** Kotak kode pairing bergradasi — ported dari Reze MD */
 function pairingBox(code) {
   const pretty = String(code).match(/.{1,4}/g)?.join('-') || String(code)
   const palette = [[255,110,199],[192,132,252],[96,165,250],[127,255,212]]
@@ -27,7 +27,7 @@ function pairingBox(code) {
     const c = a.map((v, k) => Math.round(v + (b[k] - v) * f))
     return `\u001b[1;38;2;${c[0]};${c[1]};${c[2]}m${ch}\u001b[0m`
   }).join('')
-  const title = 'CÓDIGO DE VINCULACIÓN'
+  const title = 'PAIRING CODE'
   const inner = Math.max(title.length, pretty.length) + 4
   const padTo = (plain) => ' '.repeat(Math.max(0, inner - plain.length))
   const line = (c) => pc.teal('│') + c + pc.teal('│')
@@ -40,19 +40,19 @@ function pairingBox(code) {
   ].join('\n')
 }
 
-// ── Ayudante readline — compatible con panel Pterodactyl (sin terminal) ─────
+// ── Readline helper — kompatibel panel Pterodactyl (no terminal) ──────────
 const ask = (q) => new Promise((res) => {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: false })
   rl.question(q, (a) => { rl.close(); res(a) })
 })
 
-// ── Estado de backoff del pairing ─────────────────────────────────────────────
-const PAIR_MAX_ATTEMPTS = 5     // rendirse tras ese número de fallos seguidos; 0 = sin límite
-const PAIR_BASE_MS      = 4000  // retraso inicial (ms)
-const PAIR_MAX_MS       = 60000 // tope 60 s
+// ── Pairing backoff state ─────────────────────────────────────────────────────
+const PAIR_MAX_ATTEMPTS = 5     // give up setelah sekian gagal berturut; 0 = tidak terbatas
+const PAIR_BASE_MS      = 4000  // delay awal (ms)
+const PAIR_MAX_MS       = 60000 // cap 60 s
 let pairAttempts  = 0
 let pairDelay     = PAIR_BASE_MS
-let pairNumber    = ''          // se recuerda al reconectar para no volver a preguntar
+let pairNumber    = ''          // diingat saat reconnect supaya tidak ditanya ulang
 
 function nextPairDelay() {
   const jitter = 1 + (Math.random() * 0.4 - 0.2) // 0.8 – 1.2
@@ -78,8 +78,8 @@ export async function getPairingNumber() {
 }
 
 export async function requestPairing(sock) {
-    // El número puede ponerse en settings.js (global.pairingNumber o global.botNumber)
-    // o en la variable PAIRING_NUMBER — no hace falta escribirlo en consola en cada reinicio
+    // Nomor bisa diisi di settings.js (global.pairingNumber atau global.botNumber)
+    // atau env PAIRING_NUMBER — tidak perlu ketik di console setiap restart
     let input = process.env.PAIRING_NUMBER || global.pairingNumber || ''
     if (!pairNumber) {
       pairNumber = banner.cleanNumber(input) || banner.cleanNumber(global.botNumber) || ''
@@ -93,7 +93,7 @@ export async function requestPairing(sock) {
 
       if (PAIR_MAX_ATTEMPTS > 0 && pairAttempts > PAIR_MAX_ATTEMPTS) {
         console.error(
-          pc.red(`[pairing] falló ${PAIR_MAX_ATTEMPTS} veces seguidas — reinicia manualmente para intentar de nuevo.`)
+          pc.red(`[pairing] gagal ${PAIR_MAX_ATTEMPTS}x berturut — restart manual untuk coba lagi.`)
         )
         return
       }
@@ -104,15 +104,15 @@ export async function requestPairing(sock) {
           pairNumber,
           /^[A-Z0-9]{8}$/.test(custom) ? custom : undefined
         )
-        // Usar pairingBox estilo Rzplus aquí, con respaldo al banner.pairing original
+        // Gunakan pairingBox Rzplus style di sini, fallback ke banner.pairing asli
         console.log(pairingBox(code))
         console.log(
-          pc.blue('📲 Abre ') +
-          pc.purple('WhatsApp > Dispositivos vinculados > Vincular con número de teléfono') +
-          pc.blue(', ingresa el código de arriba.')
+          pc.blue('📲 Buka ') +
+          pc.purple('WhatsApp > Perangkat tertaut > Tautkan dengan nomor telepon') +
+          pc.blue(', masukkan kode di atas.')
         )
-        console.log(pc.yellow('⏳ El código vence pronto, ingrésalo de inmediato.\n'))
-        resetPair() // éxito → reiniciar backoff
+        console.log(pc.yellow('⏳ Kode berlaku sebentar, segera masukkan.\n'))
+        resetPair() // sukses → reset backoff
       } catch (e) {
         const msg = String(e.message || '').toLowerCase()
         const isRateLimit = msg.includes('rate') || msg.includes('overlimit') || msg.includes('429')
@@ -121,20 +121,20 @@ export async function requestPairing(sock) {
           const wait = nextPairDelay()
           console.error(
             pc.yellow(
-              `[pairing] límite de intentos — intento ${pairAttempts}` +
+              `[pairing] rate-limit — percobaan ${pairAttempts}` +
               (PAIR_MAX_ATTEMPTS ? `/${PAIR_MAX_ATTEMPTS}` : '') +
-              `, reintentando en ${(wait / 1000).toFixed(1)} s…`
+              `, coba lagi dalam ${(wait / 1000).toFixed(1)} s…`
             )
           )
           setTimeout(tryPairing, wait)
         } else {
           console.error(pc.red('[pairing] ' + e.message))
-          // otro error — reintentar tras el retraso inicial
+          // error lain — coba lagi setelah delay awal
           setTimeout(tryPairing, PAIR_BASE_MS)
         }
       }
     }
 
-    // Esperar a que termine el handshake antes de pedir el código
+    // Tunggu handshake selesai sebelum minta code
     setTimeout(tryPairing, PAIR_BASE_MS)
 }

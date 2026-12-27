@@ -1,11 +1,11 @@
-// Mensajes sin prefijo: respuestas de quiz, lista de tienda, etc.
+// Pesan tanpa prefix: jawaban kuis, daftar store, dll
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 import access from '../lib/access.js'
 
 export async function passive({ sock, msg, m, config }) {
   const platform = sock.platform || 'whatsapp'
-    // respuestas de quiz / pasos de duelo escritos sin prefijo (lib/quiz/engine.js)
+    // jawaban kuis / langkah duel diketik tanpa prefix (lib/quiz/engine.js)
     if (platform === 'whatsapp') {
       try {
         const ids = [m.sender, ...m.altIds]

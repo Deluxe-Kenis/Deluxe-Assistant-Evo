@@ -1,9 +1,9 @@
-// Convierte el mensaje crudo de Baileys en el objeto m
+// Ubah pesan mentah Baileys menjadi objek m
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const { getContentType, normalizeMessageContent, jidNormalizedUser, downloadMediaMessage } = require('@whiskeysockets/baileys')
 
-// respuesta de botón/lista native flow -> id de comando
+// balasan tombol/list native flow -> id perintah
 function flowId(content) {
   try { return JSON.parse(content.interactiveResponseMessage.nativeFlowResponseMessage.paramsJson).id || '' } catch { return '' }
 }
@@ -32,7 +32,7 @@ function serialize(sock, msg) {
 
   const m = {
     msg, key, chat, isGroup, type, sender,
-    message: msg.message, // para que { quoted: m } sea válido en Baileys (necesita .key + .message)
+    message: msg.message, // supaya { quoted: m } valid di Baileys (butuh .key + .message)
     altIds: [key.participantPn, key.participantAlt, key.remoteJidAlt].filter(Boolean),
     fromMe: !!key.fromMe,
     pushName: msg.pushName || '',

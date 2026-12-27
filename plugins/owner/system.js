@@ -1,4 +1,4 @@
-// Comandos básicos del owner: restart, join, leave, block, unblock, setbio
+// Perintah dasar owner: restart, join, leave, block, unblock, setbio
 import _m158 from '../../lib/util.js'
 const { digits } = _m158
 import access from '../../lib/access.js'
@@ -11,40 +11,40 @@ export default {
   category: 'owner',
   owner: true,
   platform: 'whatsapp',
-  desc: 'Básicos del owner: restart, join, leave, block, unblock, setbio',
+  desc: 'Dasar owner: restart, join, leave, block, unblock, setbio',
 
   async run({ sock, m, command, args, text, reply, prefix, isGroup }) {
     switch (command) {
       case 'restart': {
-        await reply('♻️ Reiniciando... (necesita panel/pm2 con auto-reinicio para que el bot vuelva a levantarse)')
+        await reply('♻️ Restart... (butuh panel/pm2 dengan auto-restart agar bot hidup lagi)')
         setTimeout(() => process.exit(0), 1500)
         return
       }
       case 'join': {
         const mt = (text || m.quoted?.text || '').match(LINK)
-        if (!mt) return reply(`Ejemplo: ${prefix}join https://chat.whatsapp.com/xxxxxxxx`)
+        if (!mt) return reply(`Contoh: ${prefix}join https://chat.whatsapp.com/xxxxxxxx`)
         try {
           const id = await sock.groupAcceptInvite(mt[1])
-          return reply(`✅ Se unió correctamente${id ? ': ' + id : ''}`)
-        } catch (e) { return reply('No se pudo unir: ' + (e.message || e)) }
+          return reply(`✅ Berhasil join${id ? ': ' + id : ''}`)
+        } catch (e) { return reply('Gagal join: ' + (e.message || e)) }
       }
       case 'leave': case 'keluar': {
-        if (!isGroup) return reply('Este comando solo funciona dentro de un grupo.')
-        await reply('👋 El bot sale de este grupo.')
+        if (!isGroup) return reply('Perintah ini hanya di dalam grup.')
+        await reply('👋 Bot keluar dari grup ini.')
         return sock.groupLeave(m.chat)
       }
       case 'block': case 'unblock': {
         const t = await access.resolveTarget(sock, m, args)
         const jid = t ? `${t.num}@s.whatsapp.net` : (!isGroup ? m.chat : null)
-        if (!jid) return reply(`Responde / etiqueta / escribe un número. Ejemplo: ${prefix}${command} 62812xxxx`)
-        if (access.isOwner([jid]) && command === 'block') return reply('No se puede bloquear al owner.')
+        if (!jid) return reply(`Reply / @tag / tulis nomor. Contoh: ${prefix}${command} 62812xxxx`)
+        if (access.isOwner([jid]) && command === 'block') return reply('Tidak bisa memblokir owner.')
         await sock.updateBlockStatus(jid, command)
-        return reply(`✅ ${command === 'block' ? 'Bloqueado' : 'Desbloqueado'}: wa.me/${digits(jid)}`)
+        return reply(`✅ ${command === 'block' ? 'Blokir' : 'Buka blokir'}: wa.me/${digits(jid)}`)
       }
       case 'setbio': {
-        if (!text) return reply(`Ejemplo: ${prefix}setbio Bot activo 24 horas`)
+        if (!text) return reply(`Contoh: ${prefix}setbio Bot aktif 24 jam`)
         await sock.updateProfileStatus(text)
-        return reply('✅ Bio del bot cambiada.')
+        return reply('✅ Bio bot diganti.')
       }
     }
   }

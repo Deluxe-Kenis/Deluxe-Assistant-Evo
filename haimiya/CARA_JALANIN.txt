@@ -1,0 +1,31 @@
+HAIMIYA MD — PAKET LENGKAP (hasil gabungan semua zip + fix)
+
+ISI YANG SUDAH DIGABUNG/DIPERBAIKI:
+  1. plugins/tools/rchv2.js      -> fitur baru .rchv2 (react channel v2, VamxAPI)
+  2. settings.js                  -> dipatch: baca .env otomatis (tanpa perlu npm install dotenv),
+                                     + config rchv2 (endpoint & key diambil dari .env)
+  3. .env                         -> endpoint & key rchv2 sudah keisi
+  4. .gitignore                   -> .env di-ignore biar gak ke-commit
+  5. plugins/group/setwelcome.js  -> BUGFIX: command ".setwelcome" sebelumnya gak kedaftar
+                                     (cuma ".customwelcome" yang jalan), sekarang sudah dibenerin.
+
+CARA JALANIN (baru / belum pernah install):
+  1. Pastikan Node.js versi >= 20.19 terpasang.
+  2. Masuk ke folder haimiya_md ini, lalu jalankan:
+       npm install
+  3. Jalankan bot:
+       npm start
+     (atau: node bot.js)
+  4. Scan QR / masukkan kode pairing sesuai instruksi di console.
+
+CATATAN:
+  - .kickall masih perlu dicek manual sesuai saran sebelumnya (.splugin kickall,
+    atau cek status mute/ban/self-mode) — gak ada bug di kode yang ketemu untuk itu.
+  - Jangan share/screenshot file .env atau settings.js ke siapa pun — isinya key rahasia.
+  - database/, logs/, tmp/, store/ dari hasil upload kamu ikut dibawa apa adanya
+    (data test/stub kamu sebelumnya) — hapus manual kalau mau mulai bersih.
+
+MAU GANTI NAMA BOT?
+  - Dari chat: .custom (menu) atau .custom tutor
+  - Panduan lengkap: baca TUTORIAL_RENAME.md
+  - Semua kode & kunci di project ini plaintext (tanpa enkripsi/obfuscate).

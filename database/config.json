@@ -1,4 +1,3 @@
 {
-  "requireRegister": false,
-  "gconly": true
+  "requireRegister": true
 }

@@ -1,17 +1,17 @@
-// #start (Telegram: /start) y #myid — muestra tu ID (se usa para llenar el owner de Telegram)
+// .start (Telegram: /start) dan .myid — menampilkan ID kamu (dipakai untuk mengisi owner Telegram)
 export default {
   name: 'start',
   alias: ['myid', 'id'],
   category: 'main',
-  desc: 'Iniciar el bot / ver tu ID',
+  desc: 'Mulai bot / lihat ID kamu',
 
   async run({ m, command, prefix, reply, config, sock, platform }) {
     const id = m.sender.split('@')[0]
     if (command === 'start') {
-      return reply(`¡Hola ${m.pushName || ''}! Soy *${config.get('botName')}* 👋\nEscribe *${prefix}menu* para ver todas las funciones.`)
+      return reply(`Halo ${m.pushName || ''}! Aku *${config.get('botName')}* 👋\nKetik *${prefix}menu* untuk melihat semua fitur.`)
     }
-    const lines = [`*TU ID*`, `Plataforma : ${platform}`, `ID de usuario : ${id}`, `ID de chat : ${m.chat.split('@')[0]}`]
-    if (platform === 'telegram') lines.push('', `Para ser owner: rellena *global.ownerTelegram = ['${id}']* en settings.js, o un owner existente te envía ${prefix}addowner ${id}`)
+    const lines = [`*ID KAMU*`, `Platform : ${platform}`, `User ID : ${id}`, `Chat ID : ${m.chat.split('@')[0]}`]
+    if (platform === 'telegram') lines.push('', `Untuk jadi owner: isi *global.ownerTelegram = ['${id}']* di settings.js, atau owner yang sudah ada kirim ${prefix}addowner ${id}`)
     await reply(lines.join('\n'))
   }
 }

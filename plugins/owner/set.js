@@ -1,7 +1,7 @@
-// #set                -> ver los valores actuales
-// #set botName Nombre -> cambiar
-// #setbotname Nombre  -> atajo para botName
-// #set botName reset  -> volver a settings.js
+// .set                -> lihat nilai sekarang
+// .set botName Nama   -> ganti
+// .setbotname Nama    -> pintasan untuk botName
+// .set botName reset  -> balik ke settings.js
 const KEYS = ['botName', 'ownerName', 'packname', 'author', 'menuBody', 'linkChannel', 'callAllowAll', 'limitHarian', 'rchApiKey', 'rezeMenu', 'rezeMenuDesc', 'lyricsKey', 'izzxdApiKey', 'mediafireEmail', 'mediafirePass']
 
 export default {
@@ -9,7 +9,7 @@ export default {
   alias: ['setbotname', 'setnamabot', 'setnamaowner'],
   category: 'owner',
   owner: true,
-  desc: 'Cambiar el nombre del bot y los textos del menú',
+  desc: 'Ganti nama bot & teks menu',
 
   async run({ command, args, text, reply, config, prefix }) {
     let key, value
@@ -19,11 +19,11 @@ export default {
 
     if (!key) {
       const now = KEYS.map((k) => `• ${k}: ${config.get(k)}`).join('\n')
-      return reply(`Configuración actual:\n${now}\n\nEjemplo: ${prefix}set botName Nombre Nuevo`)
+      return reply(`Pengaturan saat ini:\n${now}\n\nContoh: ${prefix}set botName Nama Baru`)
     }
-    if (!value) return reply(`Escribe el valor. Ejemplo: ${prefix}set ${key} Nombre Nuevo`)
-    if (value.toLowerCase() === 'reset') { config.unset(key); return reply(`${key} restablecido a settings.js`) }
+    if (!value) return reply(`Isi nilainya. Contoh: ${prefix}set ${key} Nama Baru`)
+    if (value.toLowerCase() === 'reset') { config.unset(key); return reply(`${key} dikembalikan ke settings.js`) }
     config.set(key, key === 'callAllowAll' ? value.toLowerCase() === 'true' : key === 'limitHarian' ? (parseInt(value, 10) >= 0 ? parseInt(value, 10) : 10) : value)
-    await reply(`${key} cambiado a: ${value}`)
+    await reply(`${key} diganti jadi: ${value}`)
   }
 }

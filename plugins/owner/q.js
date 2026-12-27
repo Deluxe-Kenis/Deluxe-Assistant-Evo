@@ -1,5 +1,5 @@
-// #q — responde al mensaje que RESPONDE a otro mensaje: el bot reenvía el contenido del mensaje respondido.
-// La caché se instala mediante init(sock) (idempotente) para cuando WhatsApp no incluye el mensaje anidado.
+// .q — reply pesan yang MEMBALAS pesan lain: bot mengirim ulang isi pesan yang dibalas itu.
+// Cache dipasang lewat init(sock) (idempotent) untuk kasus WhatsApp tidak menyertakan pesan bersarang.
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const { getContentType, normalizeMessageContent, downloadContentFromMessage } = require('@whiskeysockets/baileys')
@@ -7,7 +7,7 @@ const { getContentType, normalizeMessageContent, downloadContentFromMessage } = 
 const FIELD = { imageMessage: 'image', videoMessage: 'video', audioMessage: 'audio', stickerMessage: 'sticker', documentMessage: 'document' }
 const TTL = 6 * 60 * 60 * 1000
 const MAX = 3000
-const cache = new Map() // id del mensaje -> { nested, at }
+const cache = new Map() // id pesan -> { nested, at }
 const hooked = new WeakSet()
 
 function remember(raw) {
@@ -31,7 +31,7 @@ export default {
   name: 'q',
   category: 'owner',
   owner: true,
-  desc: 'Obtener el contenido del mensaje respondido dentro del mensaje que respondes',
+  desc: 'Ambil isi pesan yang di-reply oleh pesan yang kamu reply',
 
   init(sock) {
     if (!sock?.ev || hooked.has(sock)) return
@@ -40,7 +40,7 @@ export default {
   },
 
   async run({ sock, m, reply }) {
-    if (!m.quoted) return reply('Responde al mensaje del que quieres sacar el "mensaje respondido".')
+    if (!m.quoted) return reply('Reply pesan yang mau diambil "pesan yang di-reply"-nya.')
 
     let nested = cache.get(m.quoted.id)?.nested
     if (!nested) {
@@ -48,7 +48,7 @@ export default {
       nested = qc[getContentType(qc)]?.contextInfo?.quotedMessage
     }
     if (!nested) {
-      return reply('No se encontró el contenido del mensaje respondido.\n\nPosible causa: el mensaje al que respondes no es una respuesta, o llegó antes de que el bot estuviera activo (la caché solo se llena desde que el bot corre).')
+      return reply('Isi pesan yang dibalas tidak ditemukan.\n\nKemungkinan: pesan yang kamu reply memang bukan balasan, atau pesan itu masuk sebelum bot aktif (cache baru terisi sejak bot jalan).')
     }
 
     const normalized = normalizeMessageContent(nested)
@@ -57,7 +57,7 @@ export default {
     try {
       if (type === 'conversation' || type === 'extendedTextMessage') {
         const text = normalized.conversation || normalized.extendedTextMessage?.text
-        if (!text) return reply('❌ El contenido del mensaje está vacío / no se puede leer.')
+        if (!text) return reply('❌ Isi pesan kosong / tidak terbaca.')
         return await sock.sendMessage(m.chat, { text }, { quoted: m.msg })
       }
       if (field) {
@@ -75,7 +75,7 @@ export default {
       return await sock.relayMessage(m.chat, normalized, { messageId: 'QQ' + Date.now() })
     } catch (e) {
       console.error('[q]', e)
-      return reply(`❌ No se pudo obtener el mensaje: ${e.message}`)
+      return reply(`❌ Gagal mengambil pesan: ${e.message}`)
     }
   }
 }

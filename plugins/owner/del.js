@@ -1,6 +1,6 @@
-// #del / #delete — elimina el mensaje respondido.
-//  - Mensaje del propio bot: el owner puede eliminarlo en cualquier lugar.
-//  - Mensaje de otra persona: solo en grupos, el bot debe ser admin; quien usa debe ser owner / admin del grupo.
+// .del / .delete — hapus pesan yang di-reply.
+//  - Pesan bot sendiri: owner bisa hapus di mana saja.
+//  - Pesan orang lain: hanya di grup, bot harus admin; pemakai harus owner / admin grup.
 import _m147 from '../../lib/util.js'
 const { digits } = _m147
 
@@ -9,12 +9,12 @@ export default {
   alias: ['delete', 'hapus'],
   category: 'owner',
   platform: 'whatsapp',
-  needsInfo: true, // el handler llena ctx.isAdmin para grupos
-  desc: 'Eliminar un mensaje (responde a él)',
+  needsInfo: true, // handler mengisi ctx.isAdmin untuk grup
+  desc: 'Hapus pesan (reply pesannya)',
 
   async run({ sock, m, reply, isOwner, isAdmin, isGroup, mess }) {
-    if (!isOwner && !(isGroup && isAdmin)) return reply(isGroup ? 'Solo admin del grupo / owner.' : mess.owner)
-    if (!m.quoted?.id) return reply('Responde al mensaje que quieres eliminar.')
+    if (!isOwner && !(isGroup && isAdmin)) return reply(isGroup ? 'Khusus admin grup / owner.' : mess.owner)
+    if (!m.quoted?.id) return reply('Reply pesan yang mau dihapus.')
 
     const strip = (j) => digits(String(j || '').split('@')[0].split(':')[0])
     const me = [sock.user?.id, sock.user?.lid].filter(Boolean).map(strip)
@@ -23,7 +23,7 @@ export default {
     if (isGroup && !fromMe) key.participant = m.contextInfo?.participant || m.quoted.sender
 
     await sock.sendMessage(m.chat, { delete: key })
-    // también borra el comando #del (solo funciona en grupos si el bot es admin / el mensaje es del bot)
+    // hapus juga perintah .del-nya (hanya berhasil di grup jika bot admin / pesan milik bot)
     if (m.fromMe) await sock.sendMessage(m.chat, { delete: m.key }).catch(() => {})
   }
 }

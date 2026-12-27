@@ -1,8 +1,8 @@
 /*
- * Plugin : cmd — detalle de comandos y búsqueda de funciones (estilo reze).
- *   #cmd <comando>       detalle: categoría, función, alias, uso, requisitos
- *   #carifitur <palabra> busca comandos por nombre / alias / descripción / categoría
- * Fuente de datos: loader.getEntries() (todos los plugins + case.js), así que sigue el hot reload.
+ * Plugin : cmd — detail perintah & pencarian fitur (gaya reze).
+ *   .cmd <perintah>      detail: kategori, fungsi, alias, cara pakai, syarat
+ *   .carifitur <kata>    cari perintah dari nama / alias / deskripsi / kategori
+ * Sumber data: loader.getEntries() (semua plugin + case.js), jadi selalu ikut hot reload.
  */
 import loader from '../../lib/loader.js'
 
@@ -19,7 +19,7 @@ function score(e, words) {
     if (desc.includes(w)) s += 20
     if (cat === w) s += 10
     else if (!s && cat.includes(w)) s += 5
-    if (!s) return 0 // todas las palabras deben coincidir
+    if (!s) return 0 // semua kata harus cocok
     total += s
   }
   return total
@@ -29,7 +29,7 @@ export default {
   name: 'cmd',
   alias: ['cekcmd', 'carifitur', 'caricmd', 'cari'],
   category: 'info',
-  desc: 'Ver el detalle de un comando o buscar funciones',
+  desc: 'Lihat detail perintah atau cari fitur',
 
   async run({ command, args, prefix, isOwner, platform, reply }) {
     const searching = command === 'carifitur' || command === 'caricmd' || command === 'cari'
@@ -40,11 +40,11 @@ export default {
 
     if (!q) {
       return reply(
-        `*BUSCAR COMANDOS* 🔎\n\n` +
-        `${prefix}cmd <comando> → detalle y uso\n` +
-        `${prefix}carifitur <palabra> → buscar comandos\n\n` +
-        `Ejemplo:\n${prefix}cmd play\n${prefix}carifitur sticker\n\n` +
-        `Total: ${visible.length} comandos. Ver todos: ${prefix}allmenu`
+        `*CARI PERINTAH* 🔎\n\n` +
+        `${prefix}cmd <perintah> → detail & cara pakai\n` +
+        `${prefix}carifitur <kata> → cari perintah\n\n` +
+        `Contoh:\n${prefix}cmd play\n${prefix}carifitur sticker\n\n` +
+        `Total ${visible.length} perintah. Lihat semua: ${prefix}allmenu`
       )
     }
 
@@ -57,39 +57,39 @@ export default {
 
     if (searching) {
       const found = search()
-      if (!found.length) return reply(`No hay comandos que coincidan con "${q}". Prueba otra palabra o mira ${prefix}allmenu.`)
+      if (!found.length) return reply(`Tidak ada perintah yang cocok dengan "${q}". Coba kata lain, atau lihat ${prefix}allmenu.`)
       const shown = found.slice(0, 15)
       return reply(
-        `*RESULTADOS DE BÚSQUEDA* 🔎\n"${q}" • ${found.length} coincidencia(s)\n\n` +
+        `*HASIL PENCARIAN* 🔎\n"${q}" • ${found.length} cocok\n\n` +
         shown.map((e) => `• ${prefix}${e.cmd}${e.desc ? ` — ${e.desc}` : ` _(${e.category})_`}`).join('\n') +
-        `\n\nⓘ Detalle: ${prefix}cmd <comando>` +
-        (found.length > shown.length ? `\n(${found.length - shown.length} más no se muestran, afina la búsqueda)` : '')
+        `\n\nⓘ Detail: ${prefix}cmd <perintah>` +
+        (found.length > shown.length ? `\n(${found.length - shown.length} lainnya tidak ditampilkan, persempit kata kuncinya)` : '')
       )
     }
 
-    // detalle de un comando (nombre principal o alias)
+    // detail satu perintah (nama utama atau alias)
     const word = q.split(/\s+/)[0]
     const e = visible.find((x) => names(x).includes(word))
     if (!e) {
       const sim = search().slice(0, 5)
       return reply(
-        `El comando "${word}" no se encontró.` +
-        (sim.length ? `\n\nQuizá quisiste decir:\n${sim.map((x) => `• ${prefix}${x.cmd}`).join('\n')}` : `\n\nPrueba ${prefix}carifitur <palabra>.`)
+        `Perintah "${word}" tidak ditemukan.` +
+        (sim.length ? `\n\nMungkin maksud kamu:\n${sim.map((x) => `• ${prefix}${x.cmd}`).join('\n')}` : `\n\nCoba ${prefix}carifitur <kata>.`)
       )
     }
     const p = loader.findPlugin(e.cmd) || {}
     const alias = (e.alias || []).filter((a) => a !== e.cmd)
-    const syarat = [e.owner && 'Solo owner', p.premium && 'Solo premium', e.group && 'Solo en grupos', p.admin && 'Debe ser admin del grupo', p.private && 'Solo chat privado', p.limit && 'Usa límite'].filter(Boolean)
+    const syarat = [e.owner && 'Khusus owner', p.premium && 'Khusus premium', e.group && 'Hanya di grup', p.admin && 'Harus admin grup', p.private && 'Hanya private chat', p.limit && 'Memakai limit'].filter(Boolean)
     return reply(
       `*${prefix}${e.cmd.toUpperCase()}*\n\n` +
       [
-        `Categoría : ${e.category}`,
-        e.desc && `Función   : ${e.desc}`,
-        alias.length && `Alias     : ${alias.map((a) => prefix + a).join(', ')}`,
-        `Uso       : ${prefix}${e.cmd}${p.usage ? ' ' + p.usage : ''}`,
-        syarat.length && `Requisitos : ${syarat.join(' • ')}`
+        `Kategori : ${e.category}`,
+        e.desc && `Fungsi   : ${e.desc}`,
+        alias.length && `Alias    : ${alias.map((a) => prefix + a).join(', ')}`,
+        `Pakai    : ${prefix}${e.cmd}${p.usage ? ' ' + p.usage : ''}`,
+        syarat.length && `Syarat   : ${syarat.join(' • ')}`
       ].filter(Boolean).join('\n') +
-      `\n\nⓘ Comandos similares: ${prefix}menu ${e.category}`
+      `\n\nⓘ Perintah sejenis: ${prefix}menu ${e.category}`
     )
   }
 }

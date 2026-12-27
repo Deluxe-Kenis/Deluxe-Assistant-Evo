@@ -1,9 +1,9 @@
 import { pathToFileURL } from 'node:url'
-// Gestor de plugins por chat (owner):
-//   #addplugin <categoría/nombre>   (responde código / archivo .js, o escribe el código tras el nombre)
-//   #delplugin <categoría/nombre | comando>
-//   #getplugin <categoría/nombre | comando>   -> envía el archivo .js
-//   #listplugin [categoría]
+// Manajer plugin lewat chat (owner):
+//   .addplugin <kategori/nama>   (reply kode / file .js, atau tulis kode setelah nama)
+//   .delplugin <kategori/nama | perintah>
+//   .getplugin <kategori/nama | perintah>   -> kirim file .js
+//   .listplugin [kategori]
 // Alias: addfitur, delfitur, getfitur, listfitur
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
@@ -17,7 +17,7 @@ const PLUGIN_DIR = path.join(__dirname, '..')
 const TRASH_DIR = path.join(__dirname, '..', '..', 'database', 'trash')
 const MAX_BYTES = 300 * 1024
 const DEFAULT_CATEGORY = 'tools'
-const PROTECTED = new Set(['owner/pluginmgr.js']) // no borrar este gestor por chat
+const PROTECTED = new Set(['owner/pluginmgr.js']) // jangan hapus manajer ini lewat chat
 
 const SEG = /^[A-Za-z0-9][A-Za-z0-9_-]*$/
 
@@ -31,7 +31,7 @@ function walk(dir, base = dir) {
   return out.sort()
 }
 
-// "categoría/nombre" | "nombre" | "nombre.js" -> ruta relativa válida o null
+// "kategori/nama" | "nama" | "nama.js" -> path relatif valid atau null
 function toRel(input, fallbackCategory) {
   const parts = String(input || '').trim().replace(/\\/g, '/').replace(/\.js$/i, '').split('/').filter(Boolean)
   if (!parts.length || parts.length > 2) return null
@@ -40,7 +40,7 @@ function toRel(input, fallbackCategory) {
   return parts.join('/') + '.js'
 }
 
-// buscar archivo de plugin: nombre exacto -> (categoría/nombre) -> comando dentro del plugin
+// cari file plugin: nama file persis -> (kategori/nama) -> perintah di dalam plugin
 function findFile(input) {
   const files = walk(PLUGIN_DIR)
   const q = String(input || '').trim().replace(/\\/g, '/').replace(/\.js$/i, '').toLowerCase()
@@ -83,7 +83,7 @@ export default {
   category: 'owner',
   owner: true,
   platform: 'whatsapp',
-  desc: 'Gestionar plugins por chat (addplugin, delplugin, getplugin, listplugin)',
+  desc: 'Kelola plugin lewat chat (addplugin, delplugin, getplugin, listplugin)',
 
   async run({ sock, m, command, args, reply, prefix }) {
     // ---------- LIST ----------
@@ -91,60 +91,60 @@ export default {
       const files = walk(PLUGIN_DIR).filter((f) => !path.basename(f).startsWith('_'))
       const filter = (args[0] || '').toLowerCase()
       const shown = filter ? files.filter((f) => f.toLowerCase().startsWith(filter + '/')) : files
-      if (!shown.length) return reply(filter ? `No hay plugins en la categoría "${filter}".` : 'Aún no hay plugins.')
+      if (!shown.length) return reply(filter ? `Tidak ada plugin di kategori "${filter}".` : 'Belum ada plugin.')
       const groups = {}
-      for (const f of shown) { const [c, ...r] = f.split('/'); const k = r.length ? c : 'otros'; (groups[k] = groups[k] || []).push(path.basename(f, '.js')) }
+      for (const f of shown) { const [c, ...r] = f.split('/'); const k = r.length ? c : 'other'; (groups[k] = groups[k] || []).push(path.basename(f, '.js')) }
       const body = Object.keys(groups).sort().map((c) => `*${c}* (${groups[c].length})\n${groups[c].join(', ')}`).join('\n\n')
-      return reply(`*LISTA DE PLUGINS* (${shown.length})\n\n${body}`)
+      return reply(`*DAFTAR PLUGIN* (${shown.length})\n\n${body}`)
     }
 
     // ---------- ADD ----------
     if (ADD.includes(command)) {
-      // tomar el cuerpo en bruto para no perder los saltos de línea del código
+      // ambil body mentah supaya baris baru pada kode tidak hilang
       const raw = m.text.replace(/^\S+\s*/, '')
       const nameArg = args[0]
-      if (!nameArg) return reply(`Ejemplo:\n${prefix}${command} tools/halo  (responde código / archivo .js)\n${prefix}${command} halo  (categoría por defecto: ${DEFAULT_CATEGORY})`)
+      if (!nameArg) return reply(`Contoh:\n${prefix}${command} tools/halo  (reply kode / file .js)\n${prefix}${command} halo  (kategori default: ${DEFAULT_CATEGORY})`)
       const rel = toRel(nameArg, DEFAULT_CATEGORY)
-      if (!rel) return reply('Nombre no válido. Usa solo letras/números/_/-, formato: categoría/nombre')
-      if (path.basename(rel).startsWith('_')) return reply('El nombre del archivo no puede empezar con "_" (no se cargaría).')
+      if (!rel) return reply('Nama tidak valid. Pakai huruf/angka/_/- saja, format: kategori/nama')
+      if (path.basename(rel).startsWith('_')) return reply('Nama file tidak boleh berawalan "_" (tidak akan diload).')
 
       let body = raw.slice(raw.indexOf(nameArg) + nameArg.length).replace(/^[ \t]*\r?\n?/, '')
       let code
-      try { code = await readCode(m, body) } catch (e) { return reply('No se pudo leer el archivo: ' + e.message) }
+      try { code = await readCode(m, body) } catch (e) { return reply('Gagal membaca file: ' + e.message) }
       code = String(code || '').replace(/^```(?:js|javascript)?\s*\n?/i, '').replace(/\n?```\s*$/, '').trim()
-      if (!code) return reply('Código vacío. Responde a un mensaje con código / archivo .js, o escribe el código después del nombre.')
-      if (Buffer.byteLength(code) > MAX_BYTES) return reply('Código demasiado grande (máx. 300 KB).')
+      if (!code) return reply('Kode kosong. Reply pesan berisi kode / file .js, atau tulis kodenya setelah nama.')
+      if (Buffer.byteLength(code) > MAX_BYTES) return reply('Kode terlalu besar (maks 300 KB).')
       const err = syntaxError(code)
-      if (err) return reply('❌ Error de sintaxis, plugin no guardado:\n' + err)
+      if (err) return reply('❌ Syntax error, plugin tidak disimpan:\n' + err)
 
       const target = path.join(PLUGIN_DIR, rel)
-      if (!target.startsWith(PLUGIN_DIR + path.sep)) return reply('Ruta no válida.')
+      if (!target.startsWith(PLUGIN_DIR + path.sep)) return reply('Path tidak valid.')
       const existed = fs.existsSync(target)
       const old = existed ? fs.readFileSync(target) : null
       fs.mkdirSync(path.dirname(target), { recursive: true })
       fs.writeFileSync(target, code + '\n')
 
-      // validación: debe exportar { name, run }
+      // validasi: harus export { name, run }
       let meta
       try {
         meta = (await import(pathToFileURL(target).href + '?cek=' + Date.now())).default
-        if (!meta || !meta.name || typeof meta.run !== 'function') throw new Error('el plugin debe exportar un objeto con name y run()')
+        if (!meta || !meta.name || typeof meta.run !== 'function') throw new Error('plugin harus meng-export object dengan name dan run()')
       } catch (e) {
         if (old) fs.writeFileSync(target, old); else fs.rmSync(target, { force: true })
-        return reply('❌ Plugin rechazado, se restauró como estaba:\n' + e.message)
+        return reply('❌ Plugin ditolak, dikembalikan seperti semula:\n' + e.message)
       }
       await loader.load()
       const cmd = String(meta.name).toLowerCase()
       const active = loader.findPlugin(cmd) === meta || !!loader.findPlugin(cmd)
-      return reply(`✅ Plugin ${existed ? 'actualizado' : 'añadido'}: *${rel}*\nComando: ${prefix}${cmd}${active ? '' : '\n⚠️ El nombre del comando choca con otro plugin, revisa #listplugin'}`)
+      return reply(`✅ Plugin ${existed ? 'diperbarui' : 'ditambahkan'}: *${rel}*\nPerintah: ${prefix}${cmd}${active ? '' : '\n⚠️ Nama perintah bentrok dengan plugin lain, cek .listplugin'}`)
     }
 
-    // ---------- DEL / GET: necesitan objetivo ----------
+    // ---------- DEL / GET: butuh target ----------
     const target = args[0]
-    if (!target) return reply(`Ejemplo: ${prefix}${command} tools/halo  o  ${prefix}${command} halo`)
+    if (!target) return reply(`Contoh: ${prefix}${command} tools/halo  atau  ${prefix}${command} halo`)
     const found = findFile(target)
-    if (!found) return reply(`El plugin "${target}" no se encontró. Consulta ${prefix}listplugin`)
-    if (typeof found === 'object') return reply(`El nombre "${target}" es ambiguo, elige uno:\n${found.ambiguous.map((f) => '• ' + f.replace(/\.js$/, '')).join('\n')}`)
+    if (!found) return reply(`Plugin "${target}" tidak ditemukan. Cek ${prefix}listplugin`)
+    if (typeof found === 'object') return reply(`Nama "${target}" ambigu, pilih salah satu:\n${found.ambiguous.map((f) => '• ' + f.replace(/\.js$/, '')).join('\n')}`)
     const full = path.join(PLUGIN_DIR, found)
 
     if (GET.includes(command)) {
@@ -154,13 +154,13 @@ export default {
     }
 
     // DEL
-    if (path.basename(found) === 'index.js') return reply(`*${found}* contiene todos los plugins de una categoría. Borra la parte del comando directamente en ese archivo.`)
-    if (PROTECTED.has(found)) return reply('Este plugin está protegido (gestor de plugins) y no se puede borrar por chat.')
+    if (path.basename(found) === 'index.js') return reply(`*${found}* berisi semua plugin satu kategori. Hapus bagian perintahnya langsung di file itu.`)
+    if (PROTECTED.has(found)) return reply('Plugin ini dilindungi (manajer plugin) dan tidak bisa dihapus lewat chat.')
     fs.mkdirSync(TRASH_DIR, { recursive: true })
     const trash = path.join(TRASH_DIR, `${found.replace(/\//g, '__').replace(/\.js$/, '')}-${Date.now()}.js`)
     fs.copyFileSync(full, trash)
     fs.rmSync(full, { force: true })
     await loader.load()
-    return reply(`🗑️ Plugin eliminado: *${found}*\nCopia de respaldo: database/trash/${path.basename(trash)}`)
+    return reply(`🗑️ Plugin dihapus: *${found}*\nSalinan cadangan: database/trash/${path.basename(trash)}`)
   }
 }

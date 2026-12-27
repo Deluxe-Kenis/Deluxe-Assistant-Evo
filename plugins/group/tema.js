@@ -1,12 +1,12 @@
 /*
- * Plugin   : tema — cambiar el tema de color / fondo de chat del grupo
- * Crédito  : kurezaproject
- * Original : lógica base de PutraMods Officiall / Vyn Group
- * Uso      : .tema #ff69b4 | .tema pink | .tema reset
- *            envía/responde una foto + .tema      -> fondo con foto
- *            .tema https://link-foto.jpg   -> fondo desde URL
- * Requisito: en grupo, remitente admin del grupo / owner. Requiere un Baileys con
- *            signalRepository.encryptGroupMessage + sendNode (se comprueba automáticamente).
+ * Plugin   : tema — ubah tema warna / wallpaper chat grup
+ * Credit   : kurezaproject
+ * Original : logika dasar oleh PutraMods Officiall / Vyn Group
+ * Pakai    : .tema #ff69b4 | .tema pink | .tema reset
+ *            kirim/reply foto + .tema      -> wallpaper foto
+ *            .tema https://link-foto.jpg   -> wallpaper dari URL
+ * Syarat   : di grup, pengirim admin grup / owner. Butuh Baileys yang punya
+ *            signalRepository.encryptGroupMessage + sendNode (dicek otomatis).
  */
 
 import { createRequire } from 'node:module'
@@ -25,7 +25,7 @@ const COLORS = {
 const num = (jid) => String(jid || '').split('@')[0].split(':')[0]
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest()
 
-// Mini escritor de protobuf (varint / fixed32 / float / bytes)
+// Penulis protobuf mini (varint / fixed32 / float / bytes)
 class ProtoWriter {
   constructor() { this.b = [] }
   varint(v) {
@@ -78,7 +78,7 @@ function buildThemeBytes(settings) {
   return w.done()
 }
 
-// Cifrado de la imagen de fondo (HKDF "WhatsApp Chat Wallpaper Keys" + AES-256-CBC + HMAC 10 bytes)
+// Enkripsi gambar wallpaper (HKDF "WhatsApp Chat Wallpaper Keys" + AES-256-CBC + HMAC 10 byte)
 function encryptWallpaper(buf) {
   const mediaKey = crypto.randomBytes(32)
   const expanded = Buffer.from(crypto.hkdfSync('sha256', mediaKey, Buffer.alloc(32), Buffer.from('WhatsApp Chat Wallpaper Keys'), 112))
@@ -118,12 +118,12 @@ async function uploadWallpaper(sock, imageBuf) {
   const viaConn = await uploadViaMediaConn(sock, encFile, fileEncSha256)
   if (viaConn) return { directPath: viaConn, mediaKey, fileEncSha256, fileSha256 }
 
-  // Fallback: subida nativa de Baileys mediante archivo temporal
+  // Fallback: upload bawaan Baileys lewat file sementara
   const tmp = path.join(os.tmpdir(), `wp_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.enc`)
   try {
     fs.writeFileSync(tmp, encFile)
     const up = await sock.waUploadToServer(tmp, { fileEncSha256B64: fileEncSha256.toString('base64'), mediaType: 'image' })
-    if (!up?.directPath) throw new Error('El servidor CDN no devolvió directPath')
+    if (!up?.directPath) throw new Error('Server CDN tidak mengembalikan directPath')
     return { directPath: up.directPath, mediaKey, fileEncSha256, fileSha256 }
   } finally {
     try { fs.unlinkSync(tmp) } catch {}
@@ -133,7 +133,7 @@ async function uploadWallpaper(sock, imageBuf) {
 async function fetchImage(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(30000) })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  if (!/^image\//i.test(res.headers.get('content-type') || '')) throw new Error('La URL no es un archivo de imagen')
+  if (!/^image\//i.test(res.headers.get('content-type') || '')) throw new Error('URL bukan file gambar')
   return Buffer.from(await res.arrayBuffer())
 }
 
@@ -153,30 +153,30 @@ async function run({ sock, m, text, prefix, command, reply, isOwner }) {
   const react = (emoji) => sock.sendMessage(group, { react: { text: emoji, key: m.key } }).catch(() => {})
 
   const meta = await sock.groupMetadata(group).catch(() => null)
-  if (!meta) return reply('❌ No se pudieron obtener los datos del grupo.')
+  if (!meta) return reply('❌ Gagal mengambil metadata grup.')
 
   const me = sock.authState?.creds?.me || sock.user || {}
   const botIds = new Set([num(me.id), num(me.lid)].filter(Boolean))
   const senderIds = new Set([num(m.sender), ...(m.altIds || []).map(num)].filter(Boolean))
   const senderIsAdmin = meta.participants?.some((p) => matches(p, senderIds) && isAdmin(p))
   const botIsAdmin = meta.participants?.some((p) => matches(p, botIds) && isAdmin(p))
-  if (!senderIsAdmin && !isOwner) return reply('❌ Solo para admins del grupo / owner.')
-  if (meta.restrict && !botIsAdmin) return reply('❌ Haz admin al bot primero (el grupo está restringido).')
+  if (!senderIsAdmin && !isOwner) return reply('❌ Khusus admin grup / owner.')
+  if (meta.restrict && !botIsAdmin) return reply('❌ Jadikan bot admin dulu (grup sedang dibatasi).')
 
   const imageSrc = findImage(m)
   const urlMatch = input.match(/^(https?:\/\/\S+)$/i)
   if (!input && !imageSrc) {
     return reply(
-      `🎨 *TEMA Y FONDO DEL GRUPO*\n\n` +
-      `• \`${prefix}${command} #ff69b4\` → color hex\n` +
-      `• \`${prefix}${command} pink\` → color rápido\n  _(${Object.keys(COLORS).join(', ')})_\n` +
-      `• Responde/envía una foto + \`${prefix}${command}\` → fondo\n` +
-      `• \`${prefix}${command} <enlace foto>\` → fondo desde URL\n` +
-      `• \`${prefix}${command} reset\` → volver al predeterminado`
+      `🎨 *TEMA & WALLPAPER GRUP*\n\n` +
+      `• \`${prefix}${command} #ff69b4\` → warna hex\n` +
+      `• \`${prefix}${command} pink\` → warna cepat\n  _(${Object.keys(COLORS).join(', ')})_\n` +
+      `• Reply/kirim foto + \`${prefix}${command}\` → wallpaper\n` +
+      `• \`${prefix}${command} <link foto>\` → wallpaper dari URL\n` +
+      `• \`${prefix}${command} reset\` → kembali bawaan`
     )
   }
   if (typeof sock.signalRepository?.encryptGroupMessage !== 'function' || typeof sock.sendNode !== 'function') {
-    return reply('❌ El Baileys de este bot todavía no admite cambiar el tema del grupo.')
+    return reply('❌ Baileys bot ini belum mendukung ganti tema grup.')
   }
 
   await react('⏳')
@@ -187,20 +187,20 @@ async function run({ sock, m, text, prefix, command, reply, isOwner }) {
 
     if (/^(reset|hapus|clear)$/i.test(input)) {
       settings.clearTheme = true
-      label = 'Restablecido a predeterminado'
+      label = 'Reset ke bawaan'
     } else if (hex) {
       const argb = (0xff000000 | parseInt(hex, 16)) >>> 0
       settings.solidColor = { light: argb, dark: argb, doodle: true }
-      label = `Color #${hex.toUpperCase()}`
+      label = `Warna #${hex.toUpperCase()}`
     } else {
       if (!imageSrc && !urlMatch) {
-        return reply(`Formato no reconocido. Usa hex (\`#ff69b4\`), nombre de color, foto, o \`${prefix}${command} reset\`.`)
+        return reply(`Format tidak dikenali. Pakai hex (\`#ff69b4\`), nama warna, foto, atau \`${prefix}${command} reset\`.`)
       }
       const img = imageSrc ? Buffer.from(await imageSrc.download()) : await fetchImage(urlMatch[1])
-      if (!img?.length) throw new Error('Imagen vacía o no se pudo descargar.')
-      if (img.length > 10 * 1024 * 1024) throw new Error('Tamaño máximo de imagen: 10 MB.')
+      if (!img?.length) throw new Error('Gambar kosong / gagal diunduh.')
+      if (img.length > 10 * 1024 * 1024) throw new Error('Ukuran gambar maksimal 10 MB.')
       settings.customImage = { ...(await uploadWallpaper(sock, img)), dimLevel: 0 }
-      label = imageSrc ? 'Fondo de foto' : 'Fondo desde URL'
+      label = imageSrc ? 'Wallpaper foto' : 'Wallpaper dari URL'
     }
 
     const protocol = new ProtoWriter().int(2, 34).bytes(30, buildThemeBytes(settings)).done()
@@ -216,21 +216,21 @@ async function run({ sock, m, text, prefix, command, reply, isOwner }) {
       content: [{ tag: 'enc', attrs: { v: '2', type: 'skmsg', mediatype: 'chat_theme' }, content: ciphertext }]
     })
     await react('✅')
-    return reply(`✅ ¡Tema del grupo cambiado!\n🎨 ${label}`)
+    return reply(`✅ Tema grup diubah!\n🎨 ${label}`)
   } catch (e) {
     console.error('[tema]', e)
     await react('❌')
-    return reply(`❌ No se pudo cambiar el tema del grupo:\n> ${e.message}`)
+    return reply(`❌ Gagal mengubah tema grup:\n> ${e.message}`)
   }
 }
 
 export default {
-  platform: 'whatsapp', // solo WhatsApp (oculto y rechazado en Telegram)
+  platform: 'whatsapp', // khusus WhatsApp (disembunyikan & ditolak di Telegram)
   name: 'tema',
   alias: ['settema', 'theme', 'temagc'],
   category: 'group',
   group: true,
-  desc: 'Cambiar el tema y fondo de chat del grupo',
+  desc: 'Ubah tema & wallpaper chat grup',
   run,
   _test: { ProtoWriter, buildThemeBytes, encryptWallpaper }
 }

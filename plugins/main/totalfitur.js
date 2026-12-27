@@ -1,12 +1,12 @@
 /*
- * Plugin : totalfitur — resumen total de comandos y desglose por categoría
- * Uso    : #totalfitur            -> tarjeta HTML (motor lib/rich-rvo/richui.cjs)
- *          #totalfitur text       -> fuerza la versión de texto normal
- * Nota   : el snippet totalfitur.js que circula (plugin ESM estilo "run/cmd") usa
- *          lib/ui/MessageBuilder.js (AIRich), que NO existe en reze-md. Aquí se construye
- *          de nuevo con las fuentes de datos de reze-md (lib/loader.js + lib/hm/categories.js)
- *          y se envía mediante el motor de tarjetas que ya funciona en este proyecto (richui.sendHtml),
- *          igual que el que usan #menu / las funciones rich de juegos.
+ * Plugin : totalfitur — rekap total command & breakdown per kategori
+ * Pakai  : .totalfitur            -> kartu HTML (engine lib/rich-rvo/richui.cjs)
+ *          .totalfitur text       -> paksa versi teks biasa
+ * Catatan: snippet totalfitur.js yang beredar (plugin ESM gaya "run/cmd") pakai
+ *          lib/ui/MessageBuilder.js (AIRich) yang TIDAK ada di reze-md. Di sini dibangun
+ *          ulang pakai sumber data reze-md sendiri (lib/loader.js + lib/hm/categories.js)
+ *          dan dikirim lewat engine kartu yang sudah jalan di project ini (richui.sendHtml),
+ *          sama seperti yang dipakai .menu / fitur rich game.
  */
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
@@ -16,8 +16,8 @@ import cats from '../../lib/hm/categories.js'
 const esc = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-// Categoría -> lista de entradas de comando (tienen .cmd, .alias[], .desc, .owner, .group, .hidden).
-// Igual que la lógica collect() de lib/richmenu.js para que las cifras coincidan con #menu.
+// Kategori -> daftar entry command (punya .cmd, .alias[], .desc, .owner, .group, .hidden).
+// Sama persis dengan logika collect() di lib/richmenu.js supaya angkanya konsisten dengan .menu.
 function collect(isOwner) {
   const map = new Map()
   for (const e of loader.getEntries()) {
@@ -35,7 +35,7 @@ function summarize(isOwner) {
     .map(([cat, list]) => ({
       cat,
       label: cats.labelOf(cat),
-      // "commands" = una línea de menú (comando principal); "withAlias" = contado con sus alias.
+      // "command" = satu baris menu (perintah utama); "termasuk alias" = dihitung dengan alias-nya.
       commands: list.length,
       withAlias: list.reduce((n, e) => n + 1 + (e.alias ? e.alias.length : 0), 0)
     }))
@@ -53,17 +53,17 @@ function buildHtml({ categoriesData, totalKategori, totalCommand, totalWithAlias
     <div class="cat-card" style="--tilt:${i % 2 === 0 ? '-0.7deg' : '0.7deg'};--bar:${Math.max(12, Math.round(c.commands / max * 100))}%;--tag:${i % 3 === 0 ? '#ffe066' : i % 3 === 1 ? '#ffd8a8' : '#d8f5a2'};">
       <div class="cat-top">
         <span class="cat-name">${esc(c.label)}</span>
-        <span class="cat-pill">${c.commands} funciones</span>
+        <span class="cat-pill">${c.commands} fitur</span>
       </div>
       <div class="ink-track"><div class="ink-fill"></div></div>
     </div>`).join('')
 
   return `<!doctype html>
-<html lang="es">
+<html lang="id">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-<title>Total de Funciones del Bot</title>
+<title>Total Fitur Bot</title>
 <style>
 :root{--paper:#fbf6ee;--card:#fffdf9;--ink:#1e1b18;--muted:#5c554e;--yellow:#ffd43b;--mint:#b2f2bb;--sky:#a5d8ff;}
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -94,19 +94,19 @@ html,body{margin:0;padding:0;background:#ece5d8;color:var(--ink);font-family:"Co
 </head>
 <body>
 <div class="sheet">
-  <div class="top-bar"><div class="brand">📋 TOTAL DE FUNCIONES</div></div>
+  <div class="top-bar"><div class="brand">📋 TOTAL FITUR</div></div>
   <div class="hero-box">
-    <h1 class="hero-title">Resumen de Comandos y Categorías</h1>
-    <p class="hero-sub">Detalle de las funciones activas instaladas en el bot ahora mismo.</p>
+    <h1 class="hero-title">Rekap Perintah &amp; Kategori</h1>
+    <p class="hero-sub">Rincian fitur aktif yang terpasang di bot saat ini.</p>
     <div class="stats-grid">
-      <div class="stat-box a"><div class="stat-label">Categorías</div><div class="stat-val">${totalKategori}</div></div>
-      <div class="stat-box b"><div class="stat-label">Comandos</div><div class="stat-val">${totalCommand}</div></div>
+      <div class="stat-box a"><div class="stat-label">Kategori</div><div class="stat-val">${totalKategori}</div></div>
+      <div class="stat-box b"><div class="stat-label">Command</div><div class="stat-val">${totalCommand}</div></div>
       <div class="stat-box c"><div class="stat-label">+ Alias</div><div class="stat-val">${totalWithAlias}</div></div>
     </div>
   </div>
-  <div class="sec-head"><span>Por categoría</span><span>${categoriesData.length} categorías</span></div>
+  <div class="sec-head"><span>Per Kategori</span><span>${categoriesData.length} kategori</span></div>
   <div class="cat-list">
-    ${cards || '<div class="cat-card"><div class="cat-top"><span class="cat-name">Aún no hay categorías</span><span class="cat-pill">0 funciones</span></div></div>'}
+    ${cards || '<div class="cat-card"><div class="cat-top"><span class="cat-name">Belum ada kategori</span><span class="cat-pill">0 fitur</span></div></div>'}
   </div>
 </div>
 </body>
@@ -114,11 +114,11 @@ html,body{margin:0;padding:0;background:#ece5d8;color:var(--ink);font-family:"Co
 }
 
 function buildPlain({ categoriesData, totalKategori, totalCommand, totalWithAlias }) {
-  let out = `*Total de Funciones del Bot*\n\n`
-  out += `Categorías: ${totalKategori}\n`
-  out += `Comandos: ${totalCommand}\n`
-  out += `Comandos + alias: ${totalWithAlias}\n\n`
-  for (const c of categoriesData) out += `• ${c.label} — ${c.commands} funciones\n`
+  let out = `*Total Fitur Bot*\n\n`
+  out += `Kategori: ${totalKategori}\n`
+  out += `Command: ${totalCommand}\n`
+  out += `Command + alias: ${totalWithAlias}\n\n`
+  for (const c of categoriesData) out += `• ${c.label} — ${c.commands} fitur\n`
   return out.trim()
 }
 
@@ -127,7 +127,7 @@ export default {
   name: 'totalfitur',
   alias: ['fitur', 'totalcmd'],
   category: 'main',
-  desc: 'Resumen total de comandos y desglose por categoría (#totalfitur | #totalfitur text)',
+  desc: 'Rekap total command & breakdown per kategori (.totalfitur | .totalfitur text)',
 
   async run(ctx) {
     const { sock, m, args, isOwner, reply } = ctx
@@ -137,10 +137,10 @@ export default {
     if (!forceText) {
       try {
         const html = buildHtml(data)
-        await require('../../lib/rich-rvo/richui.cjs').sendHtml(sock, m.chat, html, 'Total de Funciones')
+        await require('../../lib/rich-rvo/richui.cjs').sendHtml(sock, m.chat, html, 'Total Fitur')
         return
       } catch (e) {
-        console.error('[totalfitur] tarjeta falló, usando texto:', e.message)
+        console.error('[totalfitur] kartu gagal, fallback teks:', e.message)
       }
     }
     return reply(buildPlain(data))

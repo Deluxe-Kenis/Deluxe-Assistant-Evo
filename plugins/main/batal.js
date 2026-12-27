@@ -1,4 +1,4 @@
-// #batal — cancela la entrada que está esperando el bot (ver #isi)
+// .batal — batalkan input yang sedang ditunggu (lihat .isi)
 import pending from '../../lib/pending.js'
 
 export default {
@@ -7,9 +7,9 @@ export default {
   alias: ['cancelinput'],
   category: 'main',
   hidden: true,
-  desc: 'Cancela la entrada que el bot está esperando',
+  desc: 'Batalkan input yang sedang ditunggu bot',
 
   async run({ m, reply }) {
-    return reply(pending.clear(m) ? '✅ Cancelado.' : 'No hay ninguna entrada pendiente.')
+    return reply(pending.clear(m) ? '✅ Dibatalkan.' : 'Tidak ada input yang sedang ditunggu.')
   }
 }

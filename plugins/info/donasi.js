@@ -1,8 +1,8 @@
 // cr: rzplus md saca
 export default {
-  name: 'donasi', command: ['donasi', 'support', 'dukung'], category: 'info', emoji: '💝', desc: 'Apoya el desarrollo del bot', usage: '',
+  name: 'donasi', command: ['donasi', 'support', 'dukung'], category: 'info', emoji: '💝', desc: 'Dukung pengembangan bot', usage: '',
   run: async ({ config, reply }) => {
     const L = { wa: global.ownerContact ? 'wa.me/' + global.ownerContact : '-' }
-    await reply(['💝 *APOYA A HAIMIYA MD*', '', '¡Gracias por usar este bot! Tu apoyo mantiene el servidor encendido y hace que las funciones sigan creciendo.', '', `▬ *Contacto del owner:* ${L.wa || '-'}`, `▬ *Telegram:* ${L.tg || '-'}`, `▬ *Instagram:* ${L.ig || '-'}`, '', '_También puedes compartir el bot con tus amigos 🙌_'].join('\n'))
+    await reply(['💝 *DUKUNG HAIMIYA MD*', '', 'Terima kasih sudah memakai bot ini! Dukunganmu membuat server tetap menyala dan fitur terus bertambah.', '', `▬ *Kontak owner:* ${L.wa || '-'}`, `▬ *Telegram:* ${L.tg || '-'}`, `▬ *Instagram:* ${L.ig || '-'}`, '', '_Bisa juga dengan membagikan bot ke teman-temanmu 🙌_'].join('\n'))
   }
 }

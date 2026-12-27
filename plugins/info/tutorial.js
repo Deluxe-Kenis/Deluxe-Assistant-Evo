@@ -1,12 +1,12 @@
 // cr: rzplus md saca
 export default {
-  name: 'tutorial', command: ['faq', 'carapakai'], category: 'info', emoji: '🎓', desc: 'Guía rápida para usar el bot', usage: '',
+  name: 'tutorial', command: ['faq', 'carapakai'], category: 'info', emoji: '🎓', desc: 'Panduan singkat memakai bot', usage: '',
   run: async ({ prefix, reply }) => reply([
-    '🎓 *GUÍA RÁPIDA*', '',
-    '*1. Ver funciones*', `➥ ${prefix}menu → lista de categorías`, `➥ ${prefix}allmenu → todos los comandos`, `➥ ${prefix}carifitur <palabra> → buscar comandos`, `➥ ${prefix}cmd <comando> → detalle y ejemplos`, '',
-    '*2. Juega y acumula dinero*', `➥ ${prefix}daily • ${prefix}hourly • ${prefix}weekly • ${prefix}work`, `➥ ${prefix}profile → nivel, saldo, ranking`, '',
-    '*3. Descargar multimedia*', `➥ ${prefix}play <título> • ${prefix}tiktok <enlace> • ${prefix}ig <enlace>`, '',
-    '*4. ¿Los botones no funcionan?*', '➥ Responde al mensaje del bot con el número/palabra del botón', '',
-    '*5. Cambiar la apariencia*', `➥ ${prefix}setmenu (tipo de menú, owner)`
+    '🎓 *PANDUAN SINGKAT*', '',
+    '*1. Lihat fitur*', `➥ ${prefix}menu → daftar kategori`, `➥ ${prefix}allmenu → semua perintah`, `➥ ${prefix}carifitur <kata> → cari perintah`, `➥ ${prefix}cmd <perintah> → detail & contoh`, '',
+    '*2. Main & kumpulkan uang*', `➥ ${prefix}daily • ${prefix}hourly • ${prefix}weekly • ${prefix}work`, `➥ ${prefix}profile → level, saldo, peringkat`, '',
+    '*3. Unduh media*', `➥ ${prefix}play <judul> • ${prefix}tiktok <link> • ${prefix}ig <link>`, '',
+    '*4. Tombol tidak jalan?*', '➥ Balas pesan bot dengan angka/kata pada tombol', '',
+    '*5. Ganti tampilan*', `➥ ${prefix}setmenu (tipe menu, owner)`
   ].join('\n'))
 }

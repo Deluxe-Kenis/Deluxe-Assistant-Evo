@@ -32,20 +32,19 @@ try {
 global.ownername = global.ownerName || global.ownername || 'Owner' // diatur di settings.js (root)
 global.ownernumber = [].concat(global.owner || [])[0] || '' // diatur di settings.js (root)
 global.sessionName   = 'session'      // author stiker
-global.stickerPack   = { packname: 'Deluxe Assistant', author: 'Deluxe Assistant' }   // empaque/autor de stickers
-global.footer        = 'By Deluxe Assistant'   // epígrafe de menús
-global.thumbnail     = './assets/menu.png'     // imagen propia de Deluxe Assistant
-global.thumbnailGif = false                    // true = menú con GIF/video abajo | false = solo imagen
-global.thumbnailvid = './lib/media/kureza/menuv2.mp4'  // fuente GIF (no se usa con thumbnailGif=false)
-global.fotoreply    = ''                       // miniatura de respuesta (vacío = usa global.thumbnail)
-global.music        = ''                       // nota de voz del menú ('' = desactivada)
+global.stickerPack   = { packname: 'Haimiya MD', author: 'Haimiya' }   // dipakai fitur stiker tambahan
+global.footer        = 'By Haimiya MD'   // foto thumbnail bot: link https://... ATAU path lokal './media/thumbnail.jpg' (kosong = gambar bawaan)
+global.thumbnailGif = true                    // true = menu memakai GIF/video di bawah | false = hanya foto
+global.thumbnailvid = './lib/media/kureza/menuv2.mp4'  // sumber GIF: link .mp4 ATAU path lokal './media/thumbnail.mp4' (link mati → otomatis foto)
+global.fotoreply    = 'https://img3.pixhost.to/images/6927/798844258_media_1793795404996.jpg'   // foto reply palsu (kosong = pakai global.thumbnail). Ganti lewat .ubah reply
+global.music        = 'https://cdn.nekohime.site/file/j8n4a9q4.mp4'   // voice note setelah menu ('' = nonaktif)
 
 // ---- Alur .menu / .allmenu ----
 // "Loading ." → "Loading .." → "Loading ..." → "Loading Complete ✓" (pesan di-EDIT) → menu asli → audio.
 global.menuLoading      = true                // true = animasi loading sebelum menu | false = langsung menu
 global.menuLoadingDelay = 500                 // jeda tiap frame animasi (milidetik)
-global.menuWithAudio    = false               // true = envía audio debajo del menú | false = solo menú
-global.menuAudio        = ''                  // ruta local O link https://... (si no existe usa global.music)
+global.menuWithAudio    = true                // true = kirim audio tepat di bawah menu | false = menu saja
+global.menuAudio        = './media/menu.mp3'  // path lokal ATAU link https://... (file lokal tidak ada → pakai global.music)
 global.menuAudioPtt     = false               // true = audio sebagai voice note | false = audio biasa
 global.menuCommands     = ['menu', 'help', 'allmenu']   // perintah yang memakai alur ini
 global.menuFlowMainOnly = true   // teks paling bawah di semua menu ('' = mati). Format WA: *tebal*, > kutipan, link. Ganti lewat chat: .custom promo <teks>
@@ -71,13 +70,13 @@ global.uiTapLink    = false                   // true = tap perintah di kartu me
 // ════════════════════════════════════════════════════════════════
 //  4. KONTAK & SALURAN
 // ════════════════════════════════════════════════════════════════
-global.ig       = ''
-global.tele     = 'Deluxe Assistant'
-global.saluran  = ''
-global.wagc     = ''
-global.channel  = ''                           // JID canal para etiqueta "Reenviado" ('' = desactivado)
-global.channeln = 'Deluxe Assistant'           // nombre del canal
-global.linkSaluran = ''                        // enlace de canal oficial ('' = desactivado)
+global.ig       = 'vnzgg85'
+global.tele     = 'Haimiya MD'
+global.saluran  = 'https://whatsapp.com/channel/0029Vb7JOvhEwEjnQgO8Ui3d'
+global.wagc     = 'https://chat.whatsapp.com/FMD3px1d5iQ9cxY18SEkZs'
+global.channel  = '120363424132521336@newsletter'   // JID channel untuk label "Diteruskan" ('' = nonaktif)
+global.channeln = 'Haimiya MD'                 // nama channel untuk label tsb
+global.linkSaluran = 'https://whatsapp.com/channel/0029VbCXvx24tRrnyYaRtd2N'   // link saluran: tombol "Saluran Resmi" & sumber link di varian menu Kureza
 
 // ════════════════════════════════════════════════════════════════
 //  5. GRUP
@@ -114,15 +113,15 @@ global.downloader = {
 //     Kosong = fitur terkait membalas "butuh apikey" (bot tidak crash).
 // ════════════════════════════════════════════════════════════════
 // ---- AI & pencarian ----
-global.geminikey   = 'GANTI_DENGAN_API_KEY'   // Google Gemini   → https://aistudio.google.com/apikey (gratis). Dipakai: vision/nanobanana, .aiagent, AI gambar
-global.groqkey     = 'GANTI_DENGAN_API_KEY'   // Groq            → https://console.groq.com/keys (gratis). Dipakai: .transkrip, .aiagent
+global.geminikey   = ''   // Google Gemini   → https://aistudio.google.com/apikey (gratis). Dipakai: vision/nanobanana, .aiagent, AI gambar — configura localmente
+global.groqkey     = ''   // Groq            → https://console.groq.com/keys (gratis). Dipakai: .transkrip, .aiagent — configura localmente
 global.aquakey     = 'SK-wmKywW4bb47ib9K8w37rhuw'                                  // Free-RestAPI    → https://free-restapi.biz.id . Dipakai: .ai-models .kimi-vision .talkingphoto .age-detection .gpt2image
 global.fishkey     = ''                       // Fish Audio      → https://fish.audio (menu API Keys). Dipakai: suara AI
 global.youtubekey  = ''                       // YouTube Data v3 → https://console.cloud.google.com . Dipakai: pencarian YouTube resmi
 
 // ---- Downloader & media ----
-global.loaderkey   = 'GANTI_DENGAN_API_KEY'   // loader.to/savenow → https://loader.to . Dipakai: .ytmp3 .ytmp4
-global.topmediakey = 'GANTI_DENGAN_API_KEY'     // TopMedia          → scraper media. Ganti kalau pemilik layanan memberi kunci baru
+global.loaderkey   = ''   // loader.to/savenow → https://loader.to . Dipakai: .ytmp3 .ytmp4 — configura localmente
+global.topmediakey = ''     // TopMedia          → scraper media. Ganti kalau pemilik layanan memberi kunci baru — configura localmente
 global.anabotkey   = 'freeApikey'             // Anabot       → https://anabot.my.id (kunci publik 'freeApikey'). Dipakai: .ringtone .izen, downloader cadangan
 global.miftahkey   = 'miftah'                 // Miftahganzz  → https://api.miftahganzz.my.id (kunci publik). Dipakai: downloader Twitter cadangan
 global.cukikey     = 'cuki-x'                 // Cuki API     → https://api.cuki.biz.id (kunci publik 'cuki-x'). Dipakai: .pin .pap .lahelu .susutaro .hotline dll
@@ -151,8 +150,8 @@ global.apiKeys = {
   siputzx: '',
   covenant: '',                               // .melolo (bila penyedia API meminta kunci)
   obscura: '',                                // api.obscuraworks.org → .nikparser
-  vercel: '', // token Vercel → .deploy (owner)
-  shoppanel: 'sk_live_f2bf413384ed6a217da3ed7b870e19370182f0d632dccc00',   // reseller API panel → .produkpanel .belipanel .cekpay dst.
+  vercel: '', // token Vercel → .deploy (owner) — configura localmente (no subir a GitHub)
+  shoppanel: '',   // reseller API panel → .produkpanel .belipanel .cekpay dst. — configura localmente
   vamx: 'vamx_live_b11467d947846ab9c3412d2059197ba6',                      // .nftoken .netflixtoken .nftv (kunci bawaan fitur; ganti kalau punya sendiri)
   rchv2: '',                                                              // .rchv2 (react channel v2, VamxAPI) -> nilai asli ada di .env (RCHV2_API_KEY)
   // dari daftar di atas
@@ -247,14 +246,14 @@ global.ai = {
   apiKey: '',                                 // ISI DI SINI. Kosong = pakai layanan gratis (Pollinations)
   model: 'gpt-4o-mini',                       // untuk anthropic mis. 'claude-sonnet-5-5'
   free: { url: 'https://gen.pollinations.ai/v1/chat/completions', model: 'openai' },
-  system: 'Eres Deluxe Assistant, un asistente de WhatsApp amable y útil. Responde breve, claro y en el idioma que use el usuario.'
+  system: 'Kamu adalah Haimiya MD, asisten WhatsApp yang ramah dan membantu. Jawab singkat, jelas, dan dalam bahasa yang dipakai pengguna.'
 }
 
 
 // ════════════════════════════════════════════════════════════════
 // 13. LAIN-LAIN & PESAN BOT
 // ════════════════════════════════════════════════════════════════
-global.weather = { name: 'Buenos Aires, Argentina', lat: -34.6037, lon: -58.3816 }
+global.weather = { name: 'Jakarta, Indonesia', lat: -6.2088, lon: 106.8456 }
 
 
 // ════════════════════════════════════════════════════════════════
@@ -265,9 +264,9 @@ try { require('./haimiya/lib/custom').apply() } catch (e) { console.log('[custom
 
 // ═══ Pengaturan yang dulu cuma ada di rzai/settings.js ═══          // true = hanya .menu/.allmenu polos (pilih kategori lewat tombol tidak mengulang animasi & audio)
 // ---- Progres otomatis di SETIAP fitur (lib/progres.js). Atur lewat chat: .progres on|off|delete|keep|chat on|chat off ----
-global.progres = false                   // true = muestra barra de progreso en cada comando
-global.progresMode = 'done'              // 'done' = deja el mensaje al 100% | 'delete' = borra el progreso al terminar
-global.progresText = 'Un momento, ya casi está listo 😊'   // título del progreso
+global.progres = true                    // true = tiap perintah menampilkan "ara ara~ ... 🌸○○○ 8%" yang naik sampai 100% saat hasil muncul
+global.progresMode = 'done'              // 'done' = pesan tinggal 100% selesai | 'delete' = pesan progres dihapus setelah hasil muncul
+global.progresText = 'Wait sweetie, mommy is getting ready yah😘'   // judul progres
 global.progresIcon = '🌸'                // ikon di depan bar
 global.progresFill = '●'                 // sel terisi
 global.progresEmpty = '○'                // sel kosong
@@ -275,13 +274,13 @@ global.progresInterval = 1400            // jeda edit (ms), minimal 1000
 global.progresSkip = ['progres', 'loading', 'ping', 'p', 'speed', 'runtime']
 for (const [k, v] of Object.entries({
   neoxr: 'wva249cmayitsulf0nqevf',     // api.neoxr.eu   -> .attp2 .emojimix .smeme-animated .text2img3 (dan .attp/.emojitoimage/.linesticker dll)
-  cuki: 'cukimwah-kdc2pl2',      // opsional (default bawaan 'cuki-x') -> .gita .wormgpt .starboy .watercolortext .caribug .sendngl
+  cuki: '',      // opsicional (default bawaan 'cuki-x') -> .gita .wormgpt .starboy .watercolortext .caribug .sendngl — configura localmente
   covenant: '',  // .melolo (isi kalau penyedia API meminta kunci)
-  firefly: 'mgk_live_w21HwknvwHQ4ev7nzZOpsLerh4aTUBbe',   // firefly.maiku.my.id -> .text2img .npmstalk .ytstalk
+  firefly: '',   // firefly.maiku.my.id -> .text2img .npmstalk .ytstalk — configura localmente
   obscura: '',   // api.obscuraworks.org -> .nikparser
-  groq: '',      // console.groq.com (gratis) -> .transkrip
+  groq: '',      // console.groq.com (gratis) -> .transkrip — configura localmente
   vercel: '',    // token Vercel -> .deploy (owner)
-  shoppanel: 'sk_live_f2bf413384ed6a217da3ed7b870e19370182f0d632dccc00'  // reseller API panel -> .produkpanel .belipanel .cekpay dst. (kategori panel)
+  shoppanel: ''  // reseller API panel → .produkpanel .belipanel .cekpay dst. (kategori panel) — configura localmente  // reseller API panel -> .produkpanel .belipanel .cekpay dst. (kategori panel)
 })) global.apiKeys[k] ??= v
 for (const [k, v] of Object.entries({
   lolhuman: global.lolkey, betabotz: global.btc, xyroinee: global.xyro,
@@ -295,31 +294,29 @@ for (const [k, v] of Object.entries({
 // ═══ Pengaturan utama ═══ // API key & pengaturan fitur tambahan (nilai di bawah menimpa yang sama)
 global.haimiyaMess = {
   error: {
-    fitur: '¡Ups! Ocurrió un error inesperado. Intenta de nuevo en unos segundos o avisa al owner de Deluxe Assistant.'
+    fitur: 'Hah?! Eror?! 💢 Ini pasti gara-gara kamu yang aneh-aneh! Sana laporin ke Haimiya MD (628984646117) biar dia yang urus! 😤'
   },
   only: {
-    group: 'Este comando solo se puede usar dentro de un grupo.',
-    owner: 'Este comando es exclusivo del owner.',
-    admin: 'Este comando es exclusivo para administradores del grupo.',
-    badmin: 'Necesito ser administrador del grupo para hacer eso. Promuéveme a admin primero.'
+    group: 'Hmph! 😤 Fitur ini cuma bisa dipake di dalam grup ya! Jangan sok asik mau pake di sini!',
+    owner: 'Fitur ini hanya dapat digunakan oleh owner.',
+    admin: 'Sadar diri dong! 😤 Fitur ini khusus buat Admin grup aja. Kamu kan bukan siapa-siapa di sini!',
+    badmin: 'Gimana aku mau kerja kalau aku nggak dijadiin Admin? 💢 Cepetan jadiin aku Admin dulu, baru aku bantuin!'
   }
 }
-global.botName   = 'Deluxe Assistant'
-global.ownerName = 'Deluxe'
-global.ownername = 'Deluxe'
-global.packname  = 'Deluxe Assistant'
-global.author    = 'Deluxe Assistant'
-global.credit    = 'Deluxe Assistant'   // cr: consola, pie de menú y cabeceras
-global.autoCredit = false            // true = agrega línea de crédito a cada respuesta de texto/caption
-global.imageWatermark = false        // true = marca de agua en las imágenes que envía el bot
-global.watermark = 'Deluxe Assistant'   // texto de marca de agua (vacío = ocultar)
+global.botName   = 'Haimiya MD'
+global.ownerName = 'Kureza Prjct'
+global.packname  = 'Kureza'
+global.author    = 'Kureza'
+global.credit    = 'Kureza'   // cr: tampil di console, footer menu, & header file
+global.autoCredit = true             // true = tambah baris credit di semua balasan teks & caption
+global.imageWatermark = true         // true = beri watermark di pojok gambar yang dikirim bot
+global.watermark = 'Kureza'   // wm: tertulis di pojok kanan bawah banner welcome/goodbye (kosongkan '' untuk menyembunyikan)
 
-// ---- Owner & número del bot ----
-global.owner     = ['5491164431320']   // número owner, formato 54... sin +
-global.ownernumber = '5491164431320'
-global.ownerContact = '5491164431320'  // número para el botón de contacto Owner
-global.botNumber     = '639750373239'  // número del bot para código de vinculación
-global.pairingNumber = '639750373239'  // alias de botNumber
+// ---- Owner & nomor bot ----
+global.owner     = ['628984646117']   // nomor owner, format 62xxx tanpa +
+global.ownerContact = '628984646117' // nomor untuk tombol kontak Owner di menu WhatsApp
+global.botNumber     = ''              // nomor bot untuk pairing code; kosong = ditanya saat start
+global.pairingNumber = ''              // alias botNumber — bisa diisi di sini atau env PAIRING_NUMBER (sama efeknya)
 
 // ---- Platform: 'whatsapp' (default) | 'telegram' | 'both'. Bisa juga lewat env: PLATFORM=telegram node index.js ----
 global.platform  = 'whatsapp'
@@ -327,17 +324,16 @@ global.platform  = 'whatsapp'
 global.telegramToken = ''              // token dari @BotFather (atau env TELEGRAM_BOT_TOKEN)
 global.ownerTelegram = []              // ID Telegram numerik owner, mis. ['123456789']  (cek ID lewat /myid)
 
-// ---- Modo: 'public' (todos) o 'self' (solo owner). Cambiar con: #self / #public ----
+// ---- Mode: 'public' (semua orang) atau 'self' (owner saja). Ganti lewat chat: .self / .public ----
 global.mode      = 'public'
-global.gconly    = true          // solo grupos (como Deluxe Assistant anterior)
-global.pconly    = false
 
-// ---- Prefijo (Deluxe Assistant usa #) ----
-global.prefix    = ['#']
+// ---- Prefix ----
+global.prefix    = ['.', '!', '/', '#']
 
-// ---- Imagen del menú (Deluxe Assistant) ----
-// Puede ser ruta local ('./assets/menu.png') O URL de imagen ('https://...jpg').
-global.thumbnail = './assets/menu.png'
+// ---- Thumbnail menu (GANTI DI SINI) ----
+// Boleh path lokal ('./assets/thumbnail.jpg') ATAU URL gambar ('https://...jpg').
+// Cara tercepat: timpa file assets/thumbnail.jpg, atau kirim gambar + caption .setthumb
+global.thumbnail = './assets/thumbnail.jpg'
 
 // ---- Send reply ---- v1 = kartu dokumen | v2 = native flow | v3 = preview link | off = teks biasa. Chat: .setreply v3
 global.replyStyle = 'v1'
@@ -353,7 +349,7 @@ global.rezeMenuDesc = true
 
 // Gaya menu v1 - v11, bisa diganti lewat chat: .setmenu
 global.menuStyle = 'default'   // default = tampilan menu bawaan (seperti sebelumnya) | v1 - v10 = header & tombol gaya lain, isi menu tetap sama
-global.menuBody  = 'Escribe #menu para ver los comandos'   // texto bajo el título de la tarjeta
+global.menuBody  = 'Ketik .menu untuk melihat fitur'   // teks kecil di bawah judul card
 global.linkChannel = 'https://whatsapp.com/channel/xxxxxxxx'  // link yang dibuka saat card ditekan
 
 // ---- Menu RICH HTML (kartu interaktif). false = pakai menu teks lama. Ganti lewat chat: .set richMenu false ----
@@ -376,35 +372,34 @@ global.categoryOrder = ['main', 'info', 'tools', 'group', 'store', 'owner']
 // true = bot memakai platform 'Android' di payload login (sesuai plugin asli rvo). Set false kalau mau dimatikan.
 global.rvoAndroidPlatform = false // dimatikan: mode Android bisa mengganggu pairing code. Boleh true setelah login berhasil kalau butuh .rvo
 
-// ---- Registro obligatorio (#daftar) antes de usar otros comandos ----
-global.requireRegister = false
+// ---- Wajib daftar (.daftar) sebelum pakai fitur lain. Ganti lewat chat: .set requireRegister true/false ----
+global.requireRegister = true
 
 // ---- Limit harian (fitur bertanda limit mis. .rch). Owner & premium tanpa batas. Ganti lewat chat: .set limitHarian 10 ----
 global.limitHarian = 10
 
 // ---- Misc ----
-global.timezone = 'America/Argentina/Buenos_Aires'
-// Respuestas del sistema con estilo Deluxe Assistant (caja small caps)
+global.timezone = 'Asia/Jakarta'
+// Balasan sistem gaya Haimiya MD (kotak small caps), nama otomatis mengikuti botName
 const { smallcaps: _sc } = require('./lib/util')
 const _bot = _sc(global.botName)
-const _box = (titulo, info, estado) => `\`⌜ ${_sc(titulo)} ⌟\`\n> ◦  ${_sc('info')} : *${_sc(info)}*\n> ◦  ${_sc('estado')} : *_${_sc(estado)}_*`
+const _box = (judul, info, status) => `\`⌜ ${_sc(judul)} ⌟\`\n> ◦  ɪɴғᴏ : *${_sc(info)}*\n> ◦  sᴛᴀᴛᴜs : *_${_sc(status)}_*`
 global.mess = {
-  owner:   _box('acceso denegado', `este comando es exclusivo del owner de ${_bot}`, 'solo el owner puede usarlo'),
-  group:   _box('acceso denegado', 'este comando solo funciona dentro de un grupo', 'úsalo en un grupo'),
-  private: _box('acceso denegado', 'este comando es solo para chat privado', `escribe a ${_bot} por privado`),
-  admin:   _box('acceso denegado', 'este comando es solo para administradores del grupo', 'pide que te promuevan a admin'),
-  limit:   _box('límite agotado', `ya usaste tu límite diario en ${_bot}`, 'se reinicia mañana'),
-  premium: _box('acceso denegado', `este comando es exclusivo para usuarios premium de ${_bot}`, 'contacta al owner para mejorar tu plan'),
-  error:   _box('error del sistema', 'algo falló al ejecutar el comando', 'intenta de nuevo en unos segundos'),
-  wait: 'Espera un momento, ya lo estoy procesando...',
-  sewa: 'Este comando es solo para grupos con alquiler activo.',
-  vip: 'Este comando es solo para usuarios VIP.',
-  botAdmin: 'Necesito ser administrador del grupo para hacer eso.',
-  mainOwner: 'Este comando es solo para el owner principal.'
+  owner:   _box('akses ditolak', `fitur ini khusus owner ${_bot}`, 'hanya dapat digunakan oleh owner bot'),
+  group:   _box('akses ditolak', 'fitur ini hanya dapat digunakan di dalam grup', 'silahkan gunakan perintah ini di grup'),
+  private: _box('akses ditolak', 'fitur ini khusus chat pribadi', `silahkan hubungi ${_bot} via chat pribadi`),
+  admin:   _box('akses ditolak', 'fitur ini khusus admin grup', 'minta promote ke admin terlebih dahulu'),
+  limit:   _box('limit habis', `jatah limit harian kamu sudah habis di ${_bot}`, 'reset otomatis besok'),
+  premium: _box('akses ditolak', `fitur ini khusus user premium ${_bot}`, 'hubungi owner untuk upgrade premium'),
+  error:   _box('system error', 'waduh! fiturnya lagi ngambek nih', 'jangan panik, coba lagi beberapa saat ya')
 }
 
-// ---- Texto promocional en el menú (vacío = oculto) ----
-global.menuPromo = ''
+// ---- Info promo yang ditempel di menu teks (kosongkan '' untuk menyembunyikan). Ganti lewat chat: .set menuPromo <teks> ----
+global.menuPromo = [
+  '*INFO WEBSITE PANEL LEGAL*',
+  'https://zanspiwptero.shoppanel.my.id',
+  '> LEGAL, AMAN, FAST, ANTI COLONG'
+].join('\n')
 
 // ---- Auto-follow saluran saat bot terhubung: daftar dikunci di lib/autojoin.js ----
 

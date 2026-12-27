@@ -1,12 +1,12 @@
 /*
- * Plugin : setlabel — poner/quitar etiqueta de miembro (member tag) a la cuenta del bot en el grupo
- * Uso    : .setlabel <texto>          -> poner etiqueta
- *          .setlabel <texto> --admin  -> poner etiqueta + forzar insignia de Admin
- *          .setlabel --admin          -> solo poner la insignia de Admin (etiqueta vacía)
- *          .setlabel hapus           -> quitar etiqueta (alias: delete/del/off/reset/--clear)
- * Requisito: en grupo, admin del grupo / owner.
- * Mecanismo: relayMessage protocolMessage type 30 (memberLabel). La insignia de admin se
- *            acompaña automáticamente del estado de admin del bot en el grupo, salvo que se fuerce con --admin.
+ * Plugin : setlabel — pasang/hapus label anggota (member tag) untuk akun bot di grup
+ * Pakai  : .setlabel <teks>          -> set label
+ *          .setlabel <teks> --admin  -> set label + paksa lencana Admin
+ *          .setlabel --admin         -> hanya pasang lencana Admin (label kosong)
+ *          .setlabel hapus           -> hapus label (alias: delete/del/off/reset/--clear)
+ * Syarat : di grup, admin grup / owner.
+ * Mekanisme: relayMessage protocolMessage type 30 (memberLabel). Lencana admin otomatis
+ *            ikut status admin bot di grup, kecuali dipaksa lewat --admin.
  */
 const num = (jid) => String(jid || '').split('@')[0].split(':')[0]
 const isAdminRole = (p) => p?.admin === 'admin' || p?.admin === 'superadmin'
@@ -31,7 +31,7 @@ export default {
   alias: ['labeladmin', 'memberlabel'],
   category: 'group',
   group: true,
-  desc: 'Poner/quitar la etiqueta de miembro del bot en el grupo (#setlabel <texto> [--admin] | #setlabel hapus)',
+  desc: 'Pasang/hapus label anggota bot di grup (.setlabel <teks> [--admin] | .setlabel hapus)',
 
   async run(ctx) {
     const { sock, m, text = '', reply, isOwner, prefix = '.' } = ctx
@@ -39,12 +39,12 @@ export default {
 
     if (!raw) {
       return reply(
-        `Formato: ${prefix}setlabel <texto>\n` +
-        `${prefix}setlabel <texto> --admin  -> poner etiqueta + insignia de Admin\n` +
-        `${prefix}setlabel --admin          -> solo insignia de Admin (etiqueta vacía)\n` +
-        `${prefix}setlabel hapus            -> quitar etiqueta\n\n` +
-        `Ejemplo: ${prefix}setlabel XvnSynC --admin\n` +
-        `Máximo ${MAX_LABEL} caracteres, solo letras/números (sin enlaces ni símbolos).`
+        `Format: ${prefix}setlabel <teks>\n` +
+        `${prefix}setlabel <teks> --admin  -> set label + tanda Admin\n` +
+        `${prefix}setlabel --admin          -> hanya tanda Admin (label kosong)\n` +
+        `${prefix}setlabel hapus            -> hapus label\n\n` +
+        `Contoh: ${prefix}setlabel XvnSynC --admin\n` +
+        `Maksimal ${MAX_LABEL} karakter, huruf/angka saja (tanpa link/simbol).`
       )
     }
 
@@ -57,19 +57,19 @@ export default {
     const label = isDelete ? '' : cleanLabel(rest)
 
     if (!isDelete && !label && !wantAdminFlag) {
-      return reply('Etiqueta no válida. Usa solo letras/números (máx. 30 caracteres), sin enlaces ni símbolos.')
+      return reply('Label tidak valid. Pakai huruf/angka saja (maks 30 karakter), tanpa link atau simbol.')
     }
 
     const meta = await sock.groupMetadata(m.chat).catch(() => null)
-    if (!meta) return reply('No se pudieron obtener los datos del grupo.')
+    if (!meta) return reply('Gagal mengambil metadata grup.')
 
     const senderIds = new Set([num(m.sender), ...(m.altIds || []).map(num)].filter(Boolean))
     const senderIsAdmin = meta.participants?.some((p) => matches(p, senderIds) && isAdminRole(p))
-    if (!senderIsAdmin && !isOwner) return reply('Solo para admins del grupo / owner.')
+    if (!senderIsAdmin && !isOwner) return reply('Khusus admin grup / owner.')
 
     const botIds = new Set([num(sock.user?.id), num(sock.user?.lid)].filter(Boolean))
     const botIsAdminActual = !!meta.participants?.some((p) => matches(p, botIds) && isAdminRole(p))
-    // --admin fuerza la insignia en el payload; WA todavía puede ocultarla si el bot no es admin de verdad.
+    // --admin memaksa badge tampil di payload; WA tetap bisa menyembunyikannya kalau bot bukan admin beneran.
     const showAdminBadge = wantAdminFlag ? true : botIsAdminActual
 
     try {
@@ -84,18 +84,18 @@ export default {
         }
       }, {})
 
-      if (isDelete) return reply('La etiqueta del bot en este grupo ha sido eliminada.')
+      if (isDelete) return reply('Label bot di grup ini sudah dihapus.')
 
       let out = label
-        ? `La etiqueta del bot en este grupo se ha puesto en *${label}*${showAdminBadge ? ' (con insignia de admin)' : ''}.`
-        : `Insignia de admin ${showAdminBadge ? 'puesta' : 'quitada'} sin texto de etiqueta.`
+        ? `Label bot di grup ini diset ke *${label}*${showAdminBadge ? ' (dengan lencana admin)' : ''}.`
+        : `Lencana admin ${showAdminBadge ? 'dipasang' : 'dilepas'} tanpa teks label.`
       if (wantAdminFlag && !botIsAdminActual) {
-        out += '\n\nNota: el bot aún no es admin en este grupo, puede que la insignia de Admin no se muestre.'
+        out += '\n\nCatatan: bot belum jadi admin di grup ini, lencana Admin mungkin tidak tampil.'
       }
       return reply(out)
     } catch (e) {
       console.error('[setlabel]', e?.stack || e)
-      return reply(`No se pudo poner la etiqueta: ${e.message}`)
+      return reply(`Gagal memasang label: ${e.message}`)
     }
   }
 }

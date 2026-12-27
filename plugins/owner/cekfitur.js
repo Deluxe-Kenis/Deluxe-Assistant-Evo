@@ -1,4 +1,4 @@
-// #cekfitur <comando> — muestra el archivo, línea, categoría y requisitos de una función.
+// .cekfitur <command> — tunjukkan file, baris, kategori & syarat dari sebuah fitur.
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const __dirname = import.meta.dirname
@@ -13,11 +13,11 @@ export default {
   name: 'cekfitur',
   category: 'owner',
   owner: true,
-  desc: 'Buscar la ubicación del archivo de una función (#cekfitur menu)',
+  desc: 'Cari lokasi file sebuah fitur (.cekfitur menu)',
 
   async run({ text, prefix, reply, config }) {
     let name = String(text || '').trim().split(/\s+/)[0].toLowerCase()
-    if (!name) return reply(`*UBICACIÓN DE FUNCIÓN*\n\nEjemplo:\n${prefix}cekfitur menu\n${prefix}cekfitur sticker`)
+    if (!name) return reply(`*CEK LOKASI FITUR*\n\nContoh:\n${prefix}cekfitur menu\n${prefix}cekfitur sticker`)
     for (const p of [].concat(config.get('prefix') || []).filter(Boolean).sort((a, b) => b.length - a.length)) {
       if (name.startsWith(p.toLowerCase()) && name.length > p.length) { name = name.slice(p.length); break }
     }
@@ -25,24 +25,24 @@ export default {
     const plugin = loader.findPlugin(name)
     if (plugin) {
       const file = loader.fileOf(plugin)
-      const rel = file ? path.relative(ROOT, file).replace(/\\/g, '/') : '(archivo no rastreado)'
+      const rel = file ? path.relative(ROOT, file).replace(/\\/g, '/') : '(file tidak terlacak)'
       let line = ''
-      try { const src = fs.readFileSync(file, 'utf8'); const i = src.search(/\bname\s*:|\bcommand\s*:/); if (i >= 0) line = ` (línea ${lineOf(src, i)})` } catch {}
+      try { const src = fs.readFileSync(file, 'utf8'); const i = src.search(/\bname\s*:|\bcommand\s*:/); if (i >= 0) line = ` (baris ${lineOf(src, i)})` } catch {}
       const cmds = [...new Set([plugin.name, ...(plugin.alias || []), ...(plugin.command || [])].filter(Boolean))]
       const flags = ['owner', 'premium', 'group', 'private', 'limit', 'hidden'].filter((f) => plugin[f])
-      return reply(`*UBICACIÓN DE FUNCIÓN: ${name}*\n\n📁 *${rel}*${line}\n-▢ *command:* ${cmds.join(', ')}\n-▢ *categoría:* ${plugin.category || '-'}` + (flags.length ? `\n-▢ *requisitos:* ${flags.join(', ')}` : ''))
+      return reply(`*LOKASI FITUR: ${name}*\n\n📁 *${rel}*${line}\n-▢ *command:* ${cmds.join(', ')}\n-▢ *kategori:* ${plugin.category || '-'}` + (flags.length ? `\n-▢ *syarat:* ${flags.join(', ')}` : ''))
     }
 
-    // función en case.js
+    // fitur di case.js
     try {
       const file = path.join(ROOT, 'case.js')
       const src = fs.readFileSync(file, 'utf8')
       const re = new RegExp(`case\\s+['"]${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"]\\s*:`)
       const i = src.search(re)
-      if (i >= 0) return reply(`*UBICACIÓN DE FUNCIÓN: ${name}*\n\n📁 *case.js* (línea ${lineOf(src, i)})\n-▢ *tipo:* case`)
+      if (i >= 0) return reply(`*LOKASI FITUR: ${name}*\n\n📁 *case.js* (baris ${lineOf(src, i)})\n-▢ *tipe:* case`)
     } catch {}
 
     const similar = [...new Set(loader.getEntries().flatMap((e) => [e.cmd, ...(e.alias || [])]))].filter((c) => c.includes(name)).sort().slice(0, 15)
-    return reply(`La función *${name}* no se encontró.` + (similar.length ? `\n\nQuizá quisiste decir:\n${similar.map((c) => `• ${c}`).join('\n')}` : ''))
+    return reply(`Fitur *${name}* tidak ditemukan.` + (similar.length ? `\n\nMungkin maksudmu:\n${similar.map((c) => `• ${c}`).join('\n')}` : ''))
   }
 }

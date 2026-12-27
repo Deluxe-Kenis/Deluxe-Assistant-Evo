@@ -1,5 +1,5 @@
-// #upsw <texto>  | envía/responde foto/video con caption #upsw <texto> | responde audio/VN con #upsw
-// Sube un estado de WhatsApp del bot. En grupos: audiencia = miembros de ese grupo. En PC: todos los contactos de los grupos donde está el bot.
+// .upsw <teks>  | kirim/reply foto/video dengan caption .upsw <teks> | reply audio/VN dengan .upsw
+// Upload status WhatsApp bot. Di grup: audiens = member grup itu. Di PC: semua kontak dari grup yang bot ikuti.
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const { jidNormalizedUser } = require('@whiskeysockets/baileys')
@@ -26,13 +26,13 @@ export default {
   name: 'upsw',
   category: 'owner',
   owner: true,
-  desc: 'Subir estado de WhatsApp del bot (texto / foto / video / audio)',
+  desc: 'Upload status WhatsApp bot (teks / foto / video / audio)',
 
   async run({ sock, m, text, reply, prefix, command }) {
     const media = pickMedia(m)
     const caption = String(text || '').trim()
     if (!media && !caption) {
-      return reply(`*SUBIR ESTADO DEL BOT*\n\n• ${prefix}${command} <texto> — estado de texto\n• Responde/envía foto o video con el caption ${prefix}${command} <texto> — estado multimedia\n• Responde audio/VN con ${prefix}${command} — estado de voz`)
+      return reply(`*UPLOAD STATUS BOT*\n\n• ${prefix}${command} <teks> — status teks\n• Reply/kirim foto atau video dengan caption ${prefix}${command} <teks> — status media\n• Reply audio/VN dengan ${prefix}${command} — status suara`)
     }
 
     await react(sock, m, '⏳')
@@ -48,7 +48,7 @@ export default {
         content = { audio: await media.download(), mimetype: 'audio/ogg; codecs=opus', ptt: true }
       } else if (media) {
         const buffer = await media.download()
-        if (!Buffer.isBuffer(buffer) || !buffer.length) throw new Error('No se pudo descargar el media')
+        if (!Buffer.isBuffer(buffer) || !buffer.length) throw new Error('Gagal mengunduh media')
         content = { [media.kind]: buffer, ...(caption ? { caption } : {}) }
       } else {
         content = { text: caption, backgroundColor: COLORS[Math.floor(Math.random() * COLORS.length)], font: Math.floor(Math.random() * 5) }
@@ -56,11 +56,11 @@ export default {
 
       await sock.sendMessage('status@broadcast', content, { statusJidList, broadcast: true })
       await react(sock, m, '✅')
-      await reply(`✅ Estado enviado a ${statusJidList.length} contactos.`)
+      await reply(`✅ Status terkirim ke ${statusJidList.length} kontak.`)
     } catch (e) {
       console.error('[upsw]', e)
       await react(sock, m, '❌')
-      await reply(`❌ No se pudo subir el estado: ${e?.message || e}`)
+      await reply(`❌ Gagal upload status: ${e?.message || e}`)
     }
   }
 }

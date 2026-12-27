@@ -1,4 +1,4 @@
-// Muestra el ID del grupo (solo owner) — port de Haimiya MD.
+// Tampilkan ID grup (khusus owner) — port Haimiya MD.
 export default {
   platform: 'whatsapp',
   name: 'idgrup',
@@ -6,6 +6,6 @@ export default {
   category: 'group',
   group: true,
   owner: true,
-  desc: 'Ver el ID (JID) de este grupo',
+  desc: 'Lihat ID (JID) grup ini',
   async run({ m, reply }) { return reply(m.chat) }
 }

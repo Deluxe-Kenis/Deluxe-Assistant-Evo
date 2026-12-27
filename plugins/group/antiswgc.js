@@ -1,15 +1,15 @@
 // cr: Haimiya MD
 /*
- * Plugin : antiswgc — borra estados de grupo (SWGC) y etiquetas de grupo en estados de WhatsApp ("SW grup").
- * Uso    : .antiswgc            -> ver estado
- *          .antiswgc on|off     -> activar (admin del grupo permitido) / desactivar
- *          .antiswgc on --admin -> activar, los admins del grupo también se ven afectados (sin expulsión)
- *          .antiswgc delete     -> solo borrar el mensaje de etiqueta de estado   [predeterminado]
- *          .antiswgc kick       -> borrar mensaje + expulsar al remitente
- * Requisito: comando solo para admin del grupo / owner. El bot DEBE ser admin del grupo.
- * Acción : borrar estado, avisar al infractor, cerrar el grupo 3 segundos.
- * Exento : owner del bot, y admins del grupo (excepto modo --admin).
- * Enforce: lib/group/guard.js (llamado desde handler.js para cada mensaje de grupo).
+ * Plugin : antiswgc — hapus status grup (SWGC) & tag grup di status WhatsApp ("SW grup").
+ * Pakai  : .antiswgc            -> lihat status
+ *          .antiswgc on|off     -> nyalakan (admin grup bebas) / matikan
+ *          .antiswgc on --admin -> nyalakan, admin grup ikut kena (tanpa kick)
+ *          .antiswgc delete     -> hapus pesan tag status saja   [bawaan]
+ *          .antiswgc kick       -> hapus pesan + keluarkan pengirim
+ * Syarat : perintah khusus admin grup / owner. Bot HARUS jadi admin grup.
+ * Aksi   : hapus status, tegur pelaku, tutup grup 3 detik.
+ * Bebas  : owner bot, serta admin grup (kecuali mode --admin).
+ * Enforce: lib/group/guard.js (dipanggil dari handler.js untuk tiap pesan grup).
  */
 import guard from '../../lib/group/guard.js'
 
@@ -19,28 +19,28 @@ export default {
   alias: ['antiswgrup', 'antistatusgc'],
   category: 'group',
   group: true,
-  desc: 'Anti SWGC y etiquetas de grupo en estados (#antiswgc on|on --admin|off, delete|kick)',
+  desc: 'Anti SWGC & tag grup di status (.antiswgc on|on --admin|off, delete|kick)',
 
   async run({ sock, m, text, reply, isOwner, prefix }) {
     let arg = text.trim().toLowerCase().replace(/\s+/g, ' ')
-    const withAdmin = /^on (--|—) ?admin$/.test(arg) // el móvil suele cambiar -- por —
+    const withAdmin = /^on (--|—) ?admin$/.test(arg) // HP sering mengubah -- jadi —
     if (withAdmin) arg = 'on'
     const cfg = guard.get(m.chat, 'antiswgc')
     const status = () => [
-      `*ANTISWGC* — ${cfg.on ? '🟢 activado' : '⚪ desactivado'}`,
-      `• Acción : ${cfg.action === 'kick' ? 'borrar + expulsar' : 'borrar mensaje'} + cerrar grupo 3 segundos`,
-      `• Afecta : ${cfg.admin ? 'a todos los miembros, incluidos admins' : 'solo a no admins'}`,
+      `*ANTISWGC* — ${cfg.on ? '🟢 aktif' : '⚪ nonaktif'}`,
+      `• Aksi : ${cfg.action === 'kick' ? 'hapus + kick' : 'hapus pesan'} + tutup grup 3 detik`,
+      `• Kena : ${cfg.admin ? 'semua anggota termasuk admin' : 'non-admin saja'}`,
       '',
       `${prefix}antiswgc on|off`,
       `${prefix}antiswgc on --admin`,
       `${prefix}antiswgc delete | kick`,
       '',
-      `El owner del bot no se ve afectado; los admins del grupo solo se ven afectados en modo --admin. Para probar desde una cuenta owner/admin: ${prefix}antiswgc test [minutos]. El bot debe ser admin.`
+      `Owner bot tidak terkena; admin grup hanya kena di mode --admin. Mau tes dari akun owner/admin: ${prefix}antiswgc test [menit]. Bot harus admin.`
     ].join('\n')
     if (arg === 'debug' || arg === 'debug on' || arg === 'debug off') {
-      if (!isOwner) return reply('❌ Solo para el owner del bot.')
+      if (!isOwner) return reply('❌ Khusus owner bot.')
       global.swgcDebug = arg === 'debug' ? !global.swgcDebug : arg === 'debug on'
-      return reply(`🛠️ Debug de antiswgc ${global.swgcDebug ? 'activado' : 'desactivado'}. El log está en la consola: ${global.swgcDebug ? 'se registra cada mensaje de grupo (tipo + clave del mensaje). Envía un SW grup y mira la línea [antiswgc]' : '-'}`)
+      return reply(`🛠️ Debug antiswgc ${global.swgcDebug ? 'aktif' : 'nonaktif'}. Log ada di console: ${global.swgcDebug ? 'tiap pesan grup dicatat (tipe + key pesan). Kirim SW grup lalu lihat baris [antiswgc]' : '-'}`)
     }
     if (/^test( |$)/.test(arg)) {
       const chk = await guard.requireAdmin(sock, m, isOwner)
@@ -48,12 +48,12 @@ export default {
       const n = arg.split(' ')[1]
       const min = n === 'off' ? 0 : Math.min(Math.max(parseInt(n) || 5, 1), 30)
       guard.setTest(m.chat, min)
-      return reply(min ? `🧪 Modo prueba activado ${min} minutos. Owners/admins también se ven afectados (solo se borra el mensaje, sin expulsión). Asegúrate de que ${prefix}antiswgc on y el bot sea admin, luego etiqueta al grupo en tu estado. Desactivar: ${prefix}antiswgc test off` : '🧪 Modo prueba desactivado.')
+      return reply(min ? `🧪 Mode tes aktif ${min} menit. Owner/admin ikut kena (hanya hapus pesan, tanpa kick). Pastikan .antiswgc on dan bot admin, lalu tag grup ke status. Matikan: ${prefix}antiswgc test off` : '🧪 Mode tes dimatikan.')
     }
     if (!arg || arg === 'status') {
       const meta = await sock.groupMetadata(m.chat).catch(() => null)
-      const botAdm = meta ? (guard.botIsAdmin(sock, meta) ? '✅ sí' : '❌ NO es admin (no se pueden borrar mensajes)') : '?'
-      return reply(status() + `\n\nBot admin del grupo: ${botAdm}${guard.testActive(m.chat) ? '\n🧪 Modo prueba: activo' : ''}`)
+      const botAdm = meta ? (guard.botIsAdmin(sock, meta) ? '✅ ya' : '❌ BUKAN admin (pesan tidak bisa dihapus)') : '?'
+      return reply(status() + `\n\nBot admin grup: ${botAdm}${guard.testActive(m.chat) ? '\n🧪 Mode tes: aktif' : ''}`)
     }
 
     const map = { on: { on: true, admin: withAdmin }, off: { on: false }, delete: { action: 'delete' }, hapus: { action: 'delete' }, kick: { action: 'kick' } }
@@ -62,9 +62,9 @@ export default {
     const check = await guard.requireAdmin(sock, m, isOwner)
     if (check.error) return reply(`❌ ${check.error}`)
     const next = guard.set(m.chat, 'antiswgc', map[arg])
-    let msg = `✅ Antiswgc ${next.on ? 'activado' : 'desactivado'} • acción: ${next.action === 'kick' ? 'borrar + expulsar' : 'borrar mensaje'}.`
-    if (next.on) msg += `\nSe aplica a ${next.admin ? 'todos los miembros, incluidos los admins' : 'los no admins'}.`
-    if (next.on && !check.botAdmin) msg += '\n\n⚠️ El bot aún no es admin del grupo, así que todavía no puede borrar mensajes. Hazlo admin primero.'
+    let msg = `✅ Antiswgc ${next.on ? 'aktif' : 'nonaktif'} • aksi ${next.action === 'kick' ? 'hapus + kick' : 'hapus pesan'}.`
+    if (next.on) msg += `\nBerlaku untuk ${next.admin ? 'semua anggota, termasuk admin' : 'non-admin'}.`
+    if (next.on && !check.botAdmin) msg += '\n\n⚠️ Bot belum jadi admin grup, jadi belum bisa menghapus pesan. Jadikan bot admin dulu.'
     return reply(msg)
   }
 }

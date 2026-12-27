@@ -1,16 +1,16 @@
-// Lista de grupos donde está el bot (nombre, cantidad de miembros, ID del grupo).
+// Daftar grup tempat bot berada (nama, jumlah member, ID grup).
 export default {
   platform: 'whatsapp',
   name: 'grouplist',
   category: 'owner',
   owner: true,
-  desc: 'Lista de grupos donde está el bot',
+  desc: 'Daftar grup tempat bot berada',
 
   async run({ sock, reply }) {
     const groups = Object.values(await sock.groupFetchAllParticipating()).sort((a, b) => String(a.subject).localeCompare(String(b.subject)))
-    if (!groups.length) return reply('El bot todavía no está en ningún grupo.')
-    const lines = groups.map((g, i) => `${i + 1}. ${g.subject}\n   ${g.participants.length} miembros • ${g.id}`)
-    let buf = `*LISTA DE GRUPOS* (${groups.length})\n`
+    if (!groups.length) return reply('Bot belum ada di grup mana pun.')
+    const lines = groups.map((g, i) => `${i + 1}. ${g.subject}\n   ${g.participants.length} member • ${g.id}`)
+    let buf = `*DAFTAR GRUP* (${groups.length})\n`
     for (const l of lines) {
       if ((buf + '\n' + l).length > 3500) { await reply(buf); buf = '' }
       buf += (buf ? '\n' : '') + l

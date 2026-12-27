@@ -1,5 +1,5 @@
-// Miembros inactivos (port de Haimiya MD). La actividad se monitorea desde que el bot entró (lib/group/extras.js).
-//   .listinaktif [días]   .kickinaktif [días] ya
+// Member tidak aktif (port Haimiya MD). Aktivitas dipantau sejak bot masuk (lib/group/extras.js).
+//   .listinaktif [hari]   .kickinaktif [hari] ya
 import mod from '../../lib/group/moderation.js'
 import ex from '../../lib/group/extras.js'
 import access from '../../lib/access.js'
@@ -15,7 +15,7 @@ export default {
   alias: ['kickinaktif'],
   category: 'group',
   group: true,
-  desc: 'Listar / expulsar miembros inactivos (#listinaktif 7, #kickinaktif 7 ya)',
+  desc: 'Daftar / keluarkan member tidak aktif (.listinaktif 7, .kickinaktif 7 ya)',
 
   async run({ sock, m, command, args, reply, isOwner, prefix }) {
     const check = await mod.requireAdmin(sock, m, isOwner)
@@ -25,7 +25,7 @@ export default {
 
     const { since, seen } = ex.getActivity(m.chat)
     const tracked = (Date.now() - since) / DAY
-    if (tracked < days) return reply(`El bot solo lleva ${tracked.toFixed(1)} días monitoreando la actividad de este grupo, todavía no es suficiente para evaluar ${days} días.\nPrueba con un número de días más pequeño.`)
+    if (tracked < days) return reply(`Bot baru memantau aktivitas grup ini ${tracked.toFixed(1)} hari, belum cukup untuk menilai ${days} hari.\nCoba angka hari yang lebih kecil.`)
 
     const limit = Date.now() - days * DAY
     const me = [sock.user?.id, sock.user?.lid].map(mod.num)
@@ -38,26 +38,26 @@ export default {
       if (Math.max(0, ...keys.map((k) => seen[k] || 0)) >= limit) continue
       quiet.push(p)
     }
-    if (!quiet.length) return reply(`Todos los miembros han estado activos en los últimos ${days} días.`)
+    if (!quiet.length) return reply(`Semua member sudah aktif dalam ${days} hari terakhir.`)
 
     if (command === 'listinaktif') {
       const shown = quiet.slice(0, 60)
       return sock.sendMessage(m.chat, {
-        text: `*INACTIVOS ${days} DÍAS* (${quiet.length})\n${shown.map((p) => `• @${mod.num(p.id)}`).join('\n')}${quiet.length > shown.length ? `\n...y ${quiet.length - shown.length} más` : ''}\n\n_Los admins no cuentan. Expulsar: ${prefix}kickinaktif ${days} ya_`,
+        text: `*TIDAK AKTIF ${days} HARI* (${quiet.length})\n${shown.map((p) => `• @${mod.num(p.id)}`).join('\n')}${quiet.length > shown.length ? `\n...dan ${quiet.length - shown.length} lainnya` : ''}\n\n_Admin tidak dihitung. Keluarkan: ${prefix}kickinaktif ${days} ya_`,
         mentions: shown.map((p) => p.id)
       }, { quoted: m.msg })
     }
-    if (!check.botAdmin) return reply('❌ El bot debe ser admin para expulsar miembros.')
+    if (!check.botAdmin) return reply('❌ Bot harus jadi admin untuk mengeluarkan member.')
     const targets = quiet.slice(0, MAX_KICK)
-    if (!confirm) return reply(`⚠️ *${targets.length} miembros* inactivos durante ${days} días serán expulsados${quiet.length > MAX_KICK ? ` (de ${quiet.length}, máx. ${MAX_KICK} por vez)` : ''}.\nVer la lista: ${prefix}listinaktif ${days}\n\nEscribe *${prefix}kickinaktif ${days} ya* para continuar.`)
+    if (!confirm) return reply(`⚠️ *${targets.length} member* tidak aktif ${days} hari akan dikeluarkan${quiet.length > MAX_KICK ? ` (dari ${quiet.length}, maks ${MAX_KICK} sekali jalan)` : ''}.\nLihat daftar: ${prefix}listinaktif ${days}\n\nKetik *${prefix}kickinaktif ${days} ya* untuk lanjut.`)
 
-    await reply(`Expulsando a ${targets.length} miembros...`)
+    await reply(`Mengeluarkan ${targets.length} member...`)
     let ok = 0
     for (let i = 0; i < targets.length; i += 5) {
       const res = await sock.groupParticipantsUpdate(m.chat, targets.slice(i, i + 5).map((p) => p.id), 'remove').catch(() => [])
       ok += (res || []).filter((r) => String(r.status) === '200').length
       if (i + 5 < targets.length) await sleep(2000)
     }
-    return reply(`✅ Terminado. ${ok} de ${targets.length} miembros expulsados.`)
+    return reply(`✅ Selesai. ${ok} dari ${targets.length} member dikeluarkan.`)
   }
 }

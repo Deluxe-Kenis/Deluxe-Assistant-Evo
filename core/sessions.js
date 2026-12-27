@@ -1,11 +1,11 @@
-// Sesiones activas y medios sin comando. true = mensaje ya atendido
+// Sesi berjalan & media tanpa perintah. true = pesan sudah ditangani
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 import loader from '../lib/loader.js'
 
 export async function sessions({ sock, msg, m, config }) {
   const platform = sock.platform || 'whatsapp'
-  // Sticker-comando (.setcmd): sticker registrado se ejecuta como comando de su remitente (lib/stickercmd.js)
+  // Stiker-perintah (.setcmd): stiker yang terdaftar dijalankan sebagai perintah milik pengirimnya (lib/stickercmd.js)
   if (platform === 'whatsapp' && m.type === 'stickerMessage' && !m.text) {
     try {
       const sc = require('../lib/stickercmd')
@@ -14,18 +14,18 @@ export async function sessions({ sock, msg, m, config }) {
     } catch (e) { console.error('[stickercmd]', e) }
   }
 
-  // Autosticker (.autosticker on): foto/video sin comando en grupo → sticker (lib/group/autosticker.js)
+  // Autosticker (.autosticker on): foto/video tanpa perintah di grup → stiker (lib/group/autosticker.js)
   if (platform === 'whatsapp' && m.isGroup && !m.fromMe && (m.type === 'imageMessage' || m.type === 'videoMessage') &&
       ![].concat(config.get('prefix') || ['.']).some((p) => p && String(m.text || '').startsWith(p))) {
     require('../lib/group/autosticker').handle(sock, m, config).catch(() => {})
   }
 
-  // Entrada pendiente (.isi desde botón de menú): el siguiente mensaje del mismo usuario se ejecuta como el comando elegido
+  // Input tertunda (.isi dari tombol menu): pesan berikutnya dari user yang sama dijalankan sebagai perintah yang tadi dipilih
   if (platform === 'whatsapp') {
     try { require('../lib/pending').intercept(m, [].concat(config.get('prefix') || ['.'])) } catch (e) { console.error('[pending]', e) }
   }
 
-  // Sesión JJAM: foto/video/audio y texto sin prefijo (gas, batal, 720, etc.) se pasan a la sesión
+  // Sesi JJAM: foto/video/audio dan ketikan tanpa prefix (gas, batal, 720, dst) diteruskan ke sesi
   if (platform === 'whatsapp' && ![].concat(config.get('prefix') || ['.']).some((p) => String(m.text || '').startsWith(p))) {
     const jj = loader.findPlugin('jjam')
     if (jj?.hasSession?.(m)) {
@@ -33,17 +33,17 @@ export async function sessions({ sock, msg, m, config }) {
     }
   }
 
-  // Sesión .toplayvid: foto posterior (con/sin caption) o "batal" sin prefijo
+  // Sesi .toplayvid: foto susulan (dengan/tanpa caption) atau "batal" tanpa prefix
   if (platform === 'whatsapp' && !m.fromMe && ![].concat(config.get('prefix') || ['.']).some((p) => String(m.text || '').startsWith(p))) {
     const tp = loader.findPlugin('toplayvid')
     if (tp?.hasSession?.(m)) {
       const tpReply = (t) => sock.sendMessage(m.chat, { text: String(t) }, { quoted: msg })
       try { if (await tp.intercept({ sock, m, reply: tpReply })) return true }
-      catch (e) { console.error('[toplayvid:sesi]', e); await tpReply(`Error al crear el video: ${e.message}`).catch(() => {}); return true }
+      catch (e) { console.error('[toplayvid:sesi]', e); await tpReply(`Gagal membuat video: ${e.message}`).catch(() => {}); return true }
     }
   }
 
-  // Respuesta de tema .liriklagu: número 1/2/3 sin prefijo
+  // Balasan tema .liriklagu: angka 1/2/3 tanpa prefix
   if (platform === 'whatsapp' && !m.fromMe && /^\s*(?:tema|style)?\s*[123]\s*$/i.test(String(m.text || ''))) {
     const ll = loader.findPlugin('liriklagu')
     if (ll?.hasSession?.(m)) {
@@ -51,16 +51,16 @@ export async function sessions({ sock, msg, m, config }) {
     }
   }
 
-  // Una foto sin caption sigue pasando a la sesión de AMRender que espera una imagen.
-  // El handler antiguo retornaba directo para mensajes sin texto, así la foto de la sesión nunca se procesaba.
+  // Foto tanpa caption tetap diteruskan ke sesi AMRender yang sedang menunggu gambar.
+  // Handler lama langsung return untuk pesan tanpa teks, sehingga foto sesi tidak pernah diproses.
   if (!m.text) {
-    // Lista negra de stickers: eliminar stickers prohibidos en el grupo (plugins/group/blacksticker.js)
+    // Blacklist stiker: hapus stiker terlarang di grup (plugins/group/blacksticker.js)
     if (platform === 'whatsapp' && m.isGroup && m.type === 'stickerMessage') {
       try { await loader.findPlugin('blstik')?.enforce?.(sock, m) } catch (e) { console.error('[blstik:enforce]', e) }
       return true
     }
     if (platform === 'whatsapp' && (m.isImage || m.type === 'videoMessage')) {
-      // amrender: solo imágenes (jjam ya se atendió arriba).
+      // amrender: gambar saja (jjam sudah ditangani di atas).
       for (const name of ['amrender']) {
         if (!m.isImage) continue
         const mediaPlugin = loader.findPlugin(name)
@@ -75,7 +75,7 @@ export async function sessions({ sock, msg, m, config }) {
           })
         } catch (e) {
           console.error(`[cmd:${name}:media]`, e)
-          mediaReply(`Error al procesar el medio ${name}: ${e.message}`).catch(() => {})
+          mediaReply(`Gagal memproses media ${name}: ${e.message}`).catch(() => {})
         }
         break
       }

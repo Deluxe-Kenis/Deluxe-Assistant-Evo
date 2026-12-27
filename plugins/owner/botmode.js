@@ -1,5 +1,5 @@
-// #botmode <categoría> — salvo el owner, solo se pueden usar comandos de esa categoría.
-// #botmode all        — vuelve a la normalidad. Se comprueba en handler.js mediante allowed(command).
+// .botmode <kategori> — selain owner, hanya command kategori itu yang bisa dipakai.
+// .botmode all        — kembali normal. Dicek di handler.js lewat allowed(command).
 import config from '../../lib/config.js'
 import loader from '../../lib/loader.js'
 
@@ -11,9 +11,9 @@ export default {
   name: 'botmode',
   category: 'owner',
   owner: true,
-  desc: 'Limitar el bot a una sola categoría (#botmode <categoría> / all)',
+  desc: 'Batasi bot ke satu kategori saja (.botmode <kategori> / all)',
 
-  // true = el comando puede usarlo un no-owner en el modo actual
+  // true = command boleh dipakai non-owner pada mode sekarang
   allowed(command) {
     const mode = current()
     if (mode === 'all') return true
@@ -28,14 +28,14 @@ export default {
     const cats = categories()
     if (!arg) {
       return reply(
-        `･ﾟ✦ *MODO DEL BOT*\n\nModo actual: *${now}*\n` +
-        (now !== 'all' ? `Salvo el owner, solo se pueden usar comandos de la categoría *${now}*.\n\n` : 'Todas las categorías activas para todos.\n\n') +
-        `${prefix}${command} <categoría>  — activar el modo de solo esa categoría\n${prefix}${command} all  — desactivar el modo, volver a normal\n\n*Categorías disponibles:*\n${cats.map((c) => `• ${c}`).join('\n')}`
+        `･ﾟ✦ *MODE BOT*\n\nMode saat ini: *${now}*\n` +
+        (now !== 'all' ? `Selain owner, cuma kategori *${now}* yang bisa dipakai.\n\n` : 'Semua kategori aktif untuk semua orang.\n\n') +
+        `${prefix}${command} <kategori>  — aktifkan mode khusus kategori itu\n${prefix}${command} all  — matikan mode, balik normal\n\n*Kategori tersedia:*\n${cats.map((c) => `• ${c}`).join('\n')}`
       )
     }
-    if (['all', 'off', 'normal'].includes(arg)) { config.set('botMode', 'all'); return reply('･ﾟ✦ Modo del bot restablecido a *all* (todas las categorías activas para todos).') }
-    if (!cats.includes(arg)) return reply(`Categoría *${arg}* no encontrada.\n\nCategorías disponibles:\n${cats.map((c) => `• ${c}`).join('\n')}`)
+    if (['all', 'off', 'normal'].includes(arg)) { config.set('botMode', 'all'); return reply('･ﾟ✦ Mode bot dikembalikan ke *all* (semua kategori aktif untuk semua orang).') }
+    if (!cats.includes(arg)) return reply(`Kategori *${arg}* tidak ditemukan.\n\nKategori tersedia:\n${cats.map((c) => `• ${c}`).join('\n')}`)
     config.set('botMode', arg)
-    return reply(`･ﾟ✦ Modo del bot cambiado a *${arg}*.\n\nSalvo el owner, ahora solo se pueden usar comandos de la categoría *${arg}*.\nEscribe ${prefix}${command} all para volver a la normalidad.`)
+    return reply(`･ﾟ✦ Mode bot diubah ke *${arg}*.\n\nSelain owner, sekarang cuma command kategori *${arg}* yang bisa dipakai.\nKetik ${prefix}${command} all buat balikin ke normal.`)
   }
 }

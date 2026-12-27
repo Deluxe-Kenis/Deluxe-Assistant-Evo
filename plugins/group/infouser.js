@@ -1,4 +1,4 @@
-// .infouser [@tag | responder | número] — info del usuario: estado, límite diario, registro, actividad en el grupo (port de Haimiya MD).
+// .infouser [@tag | reply | nomor] — info user: status, limit harian, pendaftaran, aktivitas grup (port Haimiya MD).
 import kit from '../../lib/group/infokit.js'
 import ex from '../../lib/group/extras.js'
 import mod from '../../lib/group/moderation.js'
@@ -12,7 +12,7 @@ export default {
   alias: ['userinfo', 'cekuser'],
   category: 'group',
   limit: true,
-  desc: 'Info del usuario: estado, límite, registro, actividad (#infouser @tag / responder / número)',
+  desc: 'Info user: status, limit, pendaftaran, aktivitas (.infouser @tag / reply / nomor)',
 
   async run({ sock, m, args, reply }) {
     const target = mod.targetsOf(m, args)[0] || m.sender
@@ -28,33 +28,33 @@ export default {
     const reg = users.get(ids)
     const banned = mod.isBanned(ids)
     const lim = limit.status(ids, isOwnerU || isPremU)
-    const status = isOwnerU ? '👑 Dueño' : isPremU ? '⭐ Premium' : reg ? '✅ Registrado' : '❌ Sin registrar'
+    const status = isOwnerU ? '👑 Owner' : isPremU ? '⭐ Premium' : reg ? '✅ Terdaftar' : '❌ Belum terdaftar'
 
     let premLine = ''
-    if (prem && isPremU && !isOwnerU) premLine = prem.exp === 0 ? '\n├─ 👑 *Premium:* ✅ permanente' : `\n├─ 👑 *Premium:* ✅ (quedan ${Math.max(0, Math.ceil((prem.exp - Date.now()) / kit.DAY))} días)`
+    if (prem && isPremU && !isOwnerU) premLine = prem.exp === 0 ? '\n├─ 👑 *Premium:* ✅ permanen' : `\n├─ 👑 *Premium:* ✅ (${Math.max(0, Math.ceil((prem.exp - Date.now()) / kit.DAY))} hari tersisa)`
 
     let grupBlock = ''
     if (m.isGroup) {
       const seen = ex.getActivity(m.chat).seen
       const last = Math.max(0, ...ids.map((x) => seen[mod.num(x)] || 0))
-      const role = p ? (p.admin === 'superadmin' ? 'Dueño del grupo' : p.admin === 'admin' ? 'Admin' : 'Miembro') : 'No es miembro de este grupo'
-      grupBlock = `│\n├─ 👥 *En este grupo*\n│  ├─ 🎖️ Rol: ${role}\n│  └─ 💬 Último chat: ${last ? kit.ago(Date.now() - last) : 'sin actividad registrada'}\n`
+      const role = p ? (p.admin === 'superadmin' ? 'Pemilik grup' : p.admin === 'admin' ? 'Admin' : 'Anggota') : 'Bukan anggota grup ini'
+      grupBlock = `│\n├─ 👥 *Di Grup Ini*\n│  ├─ 🎖️ Peran: ${role}\n│  └─ 💬 Terakhir chat: ${last ? kit.ago(Date.now() - last) : 'belum terpantau'}\n`
     }
 
-    const limLine = lim.unlimited ? '♾️ Sin límite' : `${lim.used}/${lim.max}\n│     ${kit.bar(lim.used, lim.max)}`
+    const limLine = lim.unlimited ? '♾️ Tanpa batas' : `${lim.used}/${lim.max}\n│     ${kit.bar(lim.used, lim.max)}`
     const text =
-`╭─⬣「 *INFORMACIÓN DEL USUARIO* 」⬣
+`╭─⬣「 *INFORMASI USER* 」⬣
 │
-├─ 📱 *Número:* ${number}
-├─ 🏷️ *Estado:* ${status}${premLine}
-${reg ? `├─ 🧾 *Nombre registrado:* ${reg.name}${reg.age ? ` (${reg.age} años)` : ''}\n` : ''}│
-├─ 📊 *Límite de hoy:* ${limLine}
+├─ 📱 *Nomor:* ${number}
+├─ 🏷️ *Status:* ${status}${premLine}
+${reg ? `├─ 🧾 *Nama Daftar:* ${reg.name}${reg.age ? ` (${reg.age} th)` : ''}\n` : ''}│
+├─ 📊 *Limit Hari Ini:* ${limLine}
 ${grupBlock}│
-├─ 🛡️ *Seguridad*
-│  ├─ ${banned ? '🔴' : '🟢'} Baneado: ${banned ? 'Sí' : 'No'}
-│  └─ 📅 Registrado: ${reg && reg.regAt ? kit.dateTimeId(reg.regAt) : 'Sin registro'}
+├─ 🛡️ *Keamanan*
+│  ├─ ${banned ? '🔴' : '🟢'} Banned: ${banned ? 'Ya' : 'Tidak'}
+│  └─ 📅 Terdaftar: ${reg && reg.regAt ? kit.dateTimeId(reg.regAt) : 'Tidak terdaftar'}
 │
-├─ 🔗 *Contacto:* wa.me/${number}
+├─ 🔗 *Kontak:* wa.me/${number}
 ╰─⬣`
 
     let pp = null

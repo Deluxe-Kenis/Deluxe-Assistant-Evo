@@ -1,6 +1,6 @@
-// Lista blanca de grupos. Si está ON: solo se atienden los grupos de la lista, y todos los miembros de esos grupos pueden
-// usar el bot aunque esté en modo self. Los demás grupos se ignoran (el owner sigue pudiendo). Se comprueba en handler.js.
-//   #grupbot on|off   #grupbot add [id|enlace]   #grupbot del [id|enlace|nº]   #grupbot list
+// Whitelist grup. Kalau ON: hanya grup di daftar yang dilayani, dan semua member grup itu boleh
+// memakai bot walau mode self. Grup lain diabaikan (owner tetap bisa). Dicek di handler.js.
+//   .grupbot on|off   .grupbot add [id|link]   .grupbot del [id|link|no]   .grupbot list
 const __dirname = import.meta.dirname
 import fs from 'fs'
 import path from 'path'
@@ -33,7 +33,7 @@ export default {
   name: 'grupbot',
   category: 'owner',
   owner: true,
-  desc: 'Lista blanca de grupos que pueden usar el bot',
+  desc: 'Whitelist grup yang boleh memakai bot',
   isOn,
   isAllowed,
 
@@ -42,55 +42,55 @@ export default {
     const sub = (args[0] || '').toLowerCase()
     const rest = args.slice(1)
     const items = list()
-    const status = () => `Estado: ${isOn() ? '✅ ON' : '❌ OFF'}\nGrupos registrados: *${items.length}*`
+    const status = () => `Status: ${isOn() ? '✅ ON' : '❌ OFF'}\nGrup terdaftar: *${items.length}*`
 
     try {
       if (!sub) {
         return reply(
-          `*▢ GRUPBOT (LISTA BLANCA DE GRUPOS)*\n${status()}\n\n${p}grupbot on / off\n${p}grupbot add [id|enlace]  (vacío = este grupo)\n` +
-          `${p}grupbot del [id|enlace|nº]\n${p}grupbot list\n\nSi está ON: solo se atienden los grupos de la lista, y todos sus miembros pueden usar el bot aunque esté en modo self. Los demás grupos se ignoran (el owner sigue pudiendo).`
+          `*▢ GRUPBOT (WHITELIST GRUP)*\n${status()}\n\n${p}grupbot on / off\n${p}grupbot add [id|link]  (kosong = grup ini)\n` +
+          `${p}grupbot del [id|link|no]\n${p}grupbot list\n\nKalau ON: hanya grup di daftar yang dilayani, dan semua member grup itu boleh pakai bot walau mode self. Grup lain diabaikan (owner tetap bisa).`
         )
       }
 
       if (/^(on|aktif|1|true|off|mati|nonaktif|0|false)$/.test(sub)) {
         const on = /^(on|aktif|1|true)$/.test(sub)
-        if (isOn() === on) return reply(`･ﾟ✦ grupbot ya está ${on ? 'activo' : 'inactivo'}.`)
+        if (isOn() === on) return reply(`･ﾟ✦ grupbot sudah ${on ? 'aktif' : 'nonaktif'}.`)
         config.set('grupbot', on)
         return reply(
-          `･ﾟ✦ grupbot ${on ? 'activado' : 'desactivado'}.` +
-          (on ? `\n⚠️ Ahora el bot solo atiende los grupos de la lista (${items.length} grupos). Añade grupos con ${p}grupbot add dentro del grupo deseado.` : '\nEl bot vuelve a seguir el modo self / public normal.')
+          `･ﾟ✦ grupbot ${on ? 'diaktifkan' : 'dimatikan'}.` +
+          (on ? `\n⚠️ Sekarang bot hanya melayani grup di daftar (${items.length} grup). Tambah grup dengan ${p}grupbot add di grup tujuan.` : '\nBot kembali mengikuti mode self / public biasa.')
         )
       }
 
       if (sub === 'list' || sub === 'daftar') {
-        if (!items.length) return reply(`･ﾟ✦ Aún no hay grupos en la lista.\n${status()}\n\nAñade con ${p}grupbot add dentro del grupo deseado.`)
-        return reply(`*▢ LISTA DE GRUPBOT*\n${status()}\n\n` + items.map((g, i) => `${i + 1}. *${g.name || '(sin nombre)'}*\n   ${g.jid}`).join('\n') + `\n\nEliminar: ${p}grupbot del <nº>`)
+        if (!items.length) return reply(`･ﾟ✦ Belum ada grup di daftar.\n${status()}\n\nTambah dengan ${p}grupbot add di grup tujuan.`)
+        return reply(`*▢ DAFTAR GRUPBOT*\n${status()}\n\n` + items.map((g, i) => `${i + 1}. *${g.name || '(tanpa nama)'}*\n   ${g.jid}`).join('\n') + `\n\nHapus: ${p}grupbot del <no>`)
       }
 
       if (sub === 'add' || sub === 'tambah') {
         let target
         if (rest[0]) target = await resolveGroup(sock, rest[0]).catch(() => null)
         else if (m.isGroup) target = { jid: m.chat, name: (await sock.groupMetadata(m.chat).catch(() => null))?.subject || '' }
-        else return reply(`Úsalo dentro de un grupo, o incluye el id / enlace del grupo.\nEjemplo: ${p}grupbot add https://chat.whatsapp.com/xxxx`)
-        if (!target || !GROUP_JID.test(target.jid)) return reply('Grupo no encontrado. Asegúrate de que el id (xxx@g.us) o el enlace sea correcto.')
-        if (isAllowed(target.jid)) return reply(`El grupo${target.name ? ` *${target.name}*` : ''} ya está en la lista.\n${target.jid}`)
+        else return reply(`Pakai di dalam grup, atau sertakan id / link grup.\nContoh: ${p}grupbot add https://chat.whatsapp.com/xxxx`)
+        if (!target || !GROUP_JID.test(target.jid)) return reply('Grup tidak ditemukan. Pastikan id (xxx@g.us) atau link grup benar.')
+        if (isAllowed(target.jid)) return reply(`Grup${target.name ? ` *${target.name}*` : ''} sudah ada di daftar.\n${target.jid}`)
         const db = read(); db[target.jid] = { name: target.name, at: Date.now(), by: m.sender }; write(db)
-        return reply(`✅ Grupo${target.name ? ` *${target.name}*` : ''} añadido a la lista.\n${target.jid}\n\n` + (isOn() ? 'Todos los miembros de este grupo ya pueden usar el bot.' : `La función sigue OFF. Actívala con ${p}grupbot on`))
+        return reply(`✅ Grup${target.name ? ` *${target.name}*` : ''} ditambahkan ke daftar.\n${target.jid}\n\n` + (isOn() ? 'Semua member grup ini sekarang bisa memakai bot.' : `Fitur masih OFF. Aktifkan dengan ${p}grupbot on`))
       }
 
       if (['del', 'delete', 'hapus', 'remove'].includes(sub)) {
         let jid = null
         if (rest[0]) {
           jid = /^\d{1,3}$/.test(rest[0]) ? items[Number(rest[0]) - 1]?.jid : (await resolveGroup(sock, rest[0]).catch(() => null))?.jid
-          if (!jid) return reply(`Grupo no encontrado. Mira el número con ${p}grupbot list`)
+          if (!jid) return reply(`Grup tidak ditemukan. Lihat nomor dengan ${p}grupbot list`)
         } else if (m.isGroup) jid = m.chat
-        else return reply(`Úsalo dentro de un grupo, o incluye el número / id / enlace del grupo.\nEjemplo: ${p}grupbot del 1`)
-        if (!isAllowed(jid)) return reply('Ese grupo no está en la lista.')
+        else return reply(`Pakai di dalam grup, atau sertakan nomor / id / link grup.\nContoh: ${p}grupbot del 1`)
+        if (!isAllowed(jid)) return reply('Grup itu tidak ada di daftar.')
         const db = read(); delete db[jid]; write(db)
-        return reply(`🗑 Grupo eliminado de la lista.\n${jid}`)
+        return reply(`🗑 Grup dikeluarkan dari daftar.\n${jid}`)
       }
 
-      return reply(`Comando no reconocido. Escribe ${p}grupbot para ver la ayuda.`)
+      return reply(`Perintah tidak dikenal. Ketik ${p}grupbot untuk bantuan.`)
     } catch (e) {
       return reply(`[ ! ] ${e?.message || e}`)
     }

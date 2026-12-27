@@ -1,5 +1,5 @@
-// #send 628xxx|texto            -> enviar texto a un número/JID
-// #send vn 628xxx|https://x.mp3 o responde audio + #send 628xxx  (#sendvn = igual, fuerza VN)
+// .send 628xxx|teks            -> kirim teks ke nomor/JID
+// .send vn 628xxx|https://x.mp3 atau reply audio + .send 628xxx  (.sendvn = sama, paksa VN)
 import _m152 from 'child_process'
 const { spawn } = _m152
 import _m153 from '../../lib/hm/ffm.js'
@@ -27,7 +27,7 @@ async function sendVN(sock, jid, source) {
   try {
     await sock.sendMessage(jid, { audio: await toOpus(source), mimetype: 'audio/ogg; codecs=opus', ptt: true })
   } catch (e) {
-    console.error('[send] Conversión a VN falló, enviando como audio normal:', e.message)
+    console.error('[send] Konversi VN gagal, kirim sebagai audio biasa:', e.message)
     await sock.sendMessage(jid, { audio: source, mimetype: 'audio/mpeg', ptt: false })
   }
 }
@@ -44,7 +44,7 @@ export default {
   alias: ['sendvn'],
   category: 'owner',
   owner: true,
-  desc: 'Enviar mensaje / VN a otro número (#send 628xx|mensaje)',
+  desc: 'Kirim pesan / VN ke nomor lain (.send 628xx|pesan)',
 
   async run({ sock, m, text, reply, prefix, command }) {
     let input = String(text || '').trim()
@@ -55,38 +55,38 @@ export default {
     if (!vn && quotedAudio && input && !input.includes('|')) vn = true
 
     if (!input) {
-      return reply(`*Send (owner)*\n• ${prefix}send 628xxx|Hola amigo  → enviar texto\n• ${prefix}send vn 628xxx|https://enlace-audio.mp3  → enviar VN desde enlace\n• Responde audio + ${prefix}send 628xxx  → enviar VN`)
+      return reply(`*Send (owner)*\n• ${prefix}send 628xxx|Halo bang  → kirim teks\n• ${prefix}send vn 628xxx|https://link-audio.mp3  → kirim VN dari link\n• Reply audio + ${prefix}send 628xxx  → kirim VN`)
     }
 
     const [rawTarget, ...rest] = input.split('|')
     const content = rest.join('|').trim()
     const jid = toJid(rawTarget.trim())
-    if (!jid) return reply('Número/JID no válido.')
+    if (!jid) return reply('Nomor/JID tidak valid.')
 
     try {
-      if (jid.endsWith('@s.whatsapp.net') && !(await sock.onWhatsApp(jid))?.[0]?.exists) return reply('Ese número no está registrado en WhatsApp.')
+      if (jid.endsWith('@s.whatsapp.net') && !(await sock.onWhatsApp(jid))?.[0]?.exists) return reply('Nomor tersebut tidak terdaftar di WhatsApp.')
 
       if (!vn) {
-        if (!content) return reply(`El mensaje no puede estar vacío.\nEjemplo: ${prefix}send 628xxx|Hola amigo`)
+        if (!content) return reply(`Pesan tidak boleh kosong.\nContoh: ${prefix}send 628xxx|Halo bang`)
         await sock.sendMessage(jid, { text: content })
-        return reply(`Mensaje enviado correctamente a:\n${jid}`)
+        return reply(`Berhasil mengirim pesan ke:\n${jid}`)
       }
 
       let source
       if (/^https?:\/\//i.test(content)) {
         const res = await fetch(content)
-        if (!res.ok) return reply(`No se pudo descargar el audio (${res.status}).`)
+        if (!res.ok) return reply(`Download audio gagal (${res.status}).`)
         source = Buffer.from(await res.arrayBuffer())
       } else {
-        if (!quotedAudio) return reply('Envía el enlace del audio después del |, o responde a un audio.')
+        if (!quotedAudio) return reply('Kirim link audio setelah tanda |, atau reply sebuah audio.')
         source = await quotedAudio.download()
       }
-      if (!source?.length) return reply('El audio está vacío o no se pudo descargar.')
+      if (!source?.length) return reply('Audio kosong atau gagal diunduh.')
       await sendVN(sock, jid, source)
-      return reply(`VN enviado correctamente a:\n${jid}`)
+      return reply(`Berhasil mengirim VN ke:\n${jid}`)
     } catch (e) {
       console.error('[send]', e)
-      return reply(`No se pudo enviar el ${vn ? 'VN' : 'mensaje'}.\n\n${e.message}`)
+      return reply(`Gagal mengirim ${vn ? 'VN' : 'pesan'}.\n\n${e.message}`)
     }
   }
 }

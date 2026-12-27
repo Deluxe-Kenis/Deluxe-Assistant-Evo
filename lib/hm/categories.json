@@ -34,147 +34,147 @@
     "info": {
       "icon": "ℹ️",
       "label": "INFO",
-      "desc": "Información del bot, ping, estado y ayuda"
+      "desc": "Info bot, ping, status & bantuan"
     },
     "profil": {
       "icon": "👤",
-      "label": "PERFIL",
-      "desc": "Nivel, energía, registro y cumpleaños"
+      "label": "PROFIL",
+      "desc": "Level, energi, daftar & ulang tahun"
     },
     "ai": {
       "icon": "🤖",
-      "label": "IA",
-      "desc": "Chatbot, imágenes IA, voz y personajes"
+      "label": "AI",
+      "desc": "Chatbot, AI gambar, suara & karakter"
     },
     "downloader": {
       "icon": "📥",
-      "label": "DESCARGAS",
-      "desc": "Descarga videos, música e imágenes de varias plataformas"
+      "label": "DOWNLOADER",
+      "desc": "Unduh video, musik & gambar dari berbagai platform"
     },
     "search": {
       "icon": "🔎",
-      "label": "BÚSQUEDA",
-      "desc": "Busca canciones, imágenes, noticias, wiki y más"
+      "label": "PENCARIAN",
+      "desc": "Cari lagu, gambar, berita, wiki & info lain"
     },
     "stalker": {
       "icon": "🕵️",
       "label": "STALKER",
-      "desc": "Consulta perfiles públicos y redes sociales"
+      "desc": "Intip profil sosmed & akun publik"
     },
     "sticker": {
       "icon": "🎨",
-      "label": "STICKERS",
-      "desc": "Crea y edita stickers de fotos, videos y texto"
+      "label": "STIKER",
+      "desc": "Bikin & ubah stiker dari foto, video, teks"
     },
     "image": {
       "icon": "🖼️",
-      "label": "IMÁGENES",
-      "desc": "Edita fotos, efectos, tarjetas y canvas"
+      "label": "GAMBAR",
+      "desc": "Edit foto, efek, kartu & canvas"
     },
     "maker": {
       "icon": "🛠️",
-      "label": "CREADOR",
-      "desc": "Crea logos, texto 3D, efectos y ephoto"
+      "label": "MAKER",
+      "desc": "Pembuat logo, teks 3D, efek & ephoto"
     },
     "anime": {
       "icon": "🌸",
       "label": "ANIME",
-      "desc": "Imágenes, info y entretenimiento de anime"
+      "desc": "Gambar, info & hiburan seputar anime"
     },
     "asupan": {
       "icon": "🎞️",
-      "label": "VARIADOS",
-      "desc": "Videos y fotos aleatorias"
+      "label": "ASUPAN",
+      "desc": "Video & foto pilihan acak"
     },
     "audio": {
       "icon": "🎧",
       "label": "AUDIO",
-      "desc": "Efectos de sonido, TTS y música"
+      "desc": "Efek suara, TTS & musik"
     },
     "video": {
       "icon": "🎬",
       "label": "VIDEO",
-      "desc": "Corta, invierte, repite y edita videos"
+      "desc": "Potong, balik, loop & edit video"
     },
     "dokumen": {
       "icon": "📄",
-      "label": "DOCUMENTOS",
-      "desc": "PDF, OCR, ZIP y conversión de archivos"
+      "label": "DOKUMEN",
+      "desc": "PDF, OCR, ZIP & konversi file"
     },
     "tools": {
       "icon": "🧰",
-      "label": "HERRAMIENTAS",
-      "desc": "Utilidades prácticas para el día a día"
+      "label": "TOOLS",
+      "desc": "Alat bantu serbaguna sehari-hari"
     },
     "cek": {
       "icon": "🔮",
-      "label": "CURIOSIDADES",
-      "desc": "Tests y juegos de azar, pareja y personalidad"
+      "label": "CEK-CEKAN",
+      "desc": "Cek khodam, jodoh, sifat & seru-seruan"
     },
     "primbon": {
       "icon": "📜",
-      "label": "ESOTÉRICO",
-      "desc": "Horóscopo, zodíaco y predicciones"
+      "label": "PRIMBON",
+      "desc": "Ramalan, weton, zodiak & primbon"
     },
     "fun": {
       "icon": "🎉",
-      "label": "DIVERSIÓN",
-      "desc": "Entretenimiento, adivinanzas y bromas"
+      "label": "FUN",
+      "desc": "Hiburan, tebak-tebakan & candaan"
     },
     "game": {
       "icon": "🎮",
-      "label": "JUEGOS",
-      "desc": "Juegos divertidos y rankings"
+      "label": "GAME",
+      "desc": "Main game seru & rebut peringkat"
     },
     "rpg": {
       "icon": "⚔️",
       "label": "RPG",
-      "desc": "Aventura, trabajo, economía y clanes"
+      "desc": "Petualangan, kerja, ekonomi & clan"
     },
     "islam": {
       "icon": "🕌",
-      "label": "ISLÁMICO",
-      "desc": "Corán, oraciones, horarios y orientación"
+      "label": "ISLAMI",
+      "desc": "Quran, doa, jadwal sholat & kiblat"
     },
     "group": {
       "icon": "👥",
-      "label": "GRUPO",
-      "desc": "Moderación y administración de grupos"
+      "label": "GRUP",
+      "desc": "Moderasi & pengaturan grup"
     },
     "channel": {
       "icon": "📢",
-      "label": "CANAL",
-      "desc": "Publica y administra canales de WhatsApp"
+      "label": "SALURAN",
+      "desc": "Posting & kelola Saluran WhatsApp"
     },
     "store": {
       "icon": "🛒",
-      "label": "TIENDA",
-      "desc": "Tienda, pagos QRIS y pedidos automáticos"
+      "label": "TOKO",
+      "desc": "Toko, pembayaran QRIS & order otomatis"
     },
     "panel": {
       "icon": "🖥️",
       "label": "PANEL",
-      "desc": "Compra y administra paneles de hosting"
+      "desc": "Beli & kelola panel hosting otomatis"
     },
     "premium": {
       "icon": "💎",
       "label": "PREMIUM",
-      "desc": "Funciones exclusivas para usuarios premium"
+      "desc": "Fitur khusus pengguna premium"
     },
     "broadcast": {
       "icon": "📡",
-      "label": "DIFUSIÓN",
-      "desc": "Envía mensajes a varios grupos y contactos"
+      "label": "BROADCAST",
+      "desc": "Sebar pesan ke banyak grup & kontak"
     },
     "owner": {
       "icon": "👑",
       "label": "OWNER",
-      "desc": "Control total del bot, solo owner"
+      "desc": "Kontrol penuh bot, khusus owner"
     },
     "rich": {
       "icon": "✦",
       "label": "RICH",
-      "desc": "Tarjetas y apps HTML enriquecidas interactivas"
+      "desc": "Kartu & aplikasi rich HTML interaktif"
     }
   },
   "alias": {

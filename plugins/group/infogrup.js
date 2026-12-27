@@ -1,4 +1,4 @@
-// .infogrup — resumen de la información del grupo (port de Haimiya MD).
+// .infogrup — ringkasan info grup (port Haimiya MD).
 import kit from '../../lib/group/infokit.js'
 import ex from '../../lib/group/extras.js'
 import mod from '../../lib/group/moderation.js'
@@ -11,11 +11,11 @@ export default {
   alias: ['infogroup', 'groupinfo'],
   category: 'group',
   group: true,
-  desc: 'Info del grupo: nombre, dueño, número de miembros, antigüedad del grupo',
+  desc: 'Info grup: nama, pemilik, jumlah anggota, usia grup',
 
   async run({ sock, m, reply }) {
     let meta
-    try { meta = await sock.groupMetadata(m.chat) } catch { return reply('❌ No se pudo obtener la información del grupo.') }
+    try { meta = await sock.groupMetadata(m.chat) } catch { return reply('❌ Gagal mengambil informasi grup.') }
     const parts = meta.participants || []
     const admins = parts.filter(kit.isAdminP)
     const ownerP = (meta.owner && kit.findP(meta, meta.owner)) || parts.find((p) => p.admin === 'superadmin') || admins[0] || null
@@ -24,19 +24,19 @@ export default {
     const monitored = ex.getActivity(m.chat).since
 
     const text =
-`📊 *INFORMACIÓN DEL GRUPO*
+`📊 *INFORMASI GRUP*
 
-🏷️ *Nombre del grupo:* ${meta.subject}
-👤 *Dueño:* ${ownerP ? `@${kit.phoneOf(ownerP, meta.owner)}` : '-'}
-👥 *Miembros:* ${parts.length} personas (${admins.length} admins)
-📅 *Creado:* ${created ? kit.dateId(created) : '-'}
-⏳ *Antigüedad del grupo:* ${created ? Math.floor((now - created) / kit.DAY) : '-'} días
-🤖 *Monitoreado por el bot:* ${Math.floor((now - monitored) / kit.DAY)} días
-💬 *Enviar mensajes:* ${meta.announce ? 'Solo admins' : 'Todos los miembros'}
-✏️ *Editar info del grupo:* ${meta.restrict ? 'Solo admins' : 'Todos los miembros'}
-📝 *Descripción:* ${meta.desc ? clip(meta.desc, 150) : 'Sin descripción'}
+🏷️ *Nama Grup:* ${meta.subject}
+👤 *Pemilik:* ${ownerP ? `@${kit.phoneOf(ownerP, meta.owner)}` : '-'}
+👥 *Anggota:* ${parts.length} orang (${admins.length} admin)
+📅 *Dibuat:* ${created ? kit.dateId(created) : '-'}
+⏳ *Usia Grup:* ${created ? Math.floor((now - created) / kit.DAY) : '-'} hari
+🤖 *Dipantau Bot:* ${Math.floor((now - monitored) / kit.DAY)} hari
+💬 *Kirim Pesan:* ${meta.announce ? 'Hanya admin' : 'Semua anggota'}
+✏️ *Edit Info Grup:* ${meta.restrict ? 'Hanya admin' : 'Semua anggota'}
+📝 *Deskripsi:* ${meta.desc ? clip(meta.desc, 150) : 'Tidak ada deskripsi'}
 
-🆔 *ID del grupo:* ${m.chat}`
+🆔 *ID Grup:* ${m.chat}`
 
     const mentions = ownerP ? [ownerP.id] : []
     let pp = null

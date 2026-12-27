@@ -1,0 +1,120 @@
+/* Haimiya MD — tema POLOS: datar, rapi, satu warna aksen.
+ * Tanpa gradien neon, glow, blur kaca, bintang/orb, animasi, atau ikon pelangi.
+ * Hierarki lewat ukuran, bobot huruf, dan garis tipis. Dipakai lewat lib/theme.js (tema "polos"). */
+:root{--ink:#e9ebef;--muted:#8a909c;--deep:#0e1013;--a:#5b8def;--b:#5b8def;--k1:#5b8def;--k2:#5b8def;--k3:#5b8def;
+--sf:#15181d;--sf2:#1b1f26;--ln:#272c35;--ac:#5b8def}
+.card{background:#0e1013;border:1px solid #23272f;border-radius:16px;box-shadow:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#e9ebef}
+.card::after{box-shadow:none}
+.orb,.veil,.grid,.grain,.topline,.sp{display:none!important}
+*{text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* banner */
+.banner{border-radius:12px;border:1px solid #23272f;box-shadow:none}
+.banner::after{background:linear-gradient(180deg,transparent 55%,rgba(14,16,19,.85) 100%)}
+.banner .bncap b{background:none;-webkit-text-fill-color:#fff;color:#fff;font-weight:700;letter-spacing:0;font-size:17px}
+.banner .bncap span{color:#aab0bb;font-weight:500;letter-spacing:.04em;text-transform:none;font-size:12px}
+
+/* cari */
+.sr{height:40px;border-radius:10px;background:#15181d;border:1px solid #272c35;color:#e9ebef;box-shadow:none}
+.sr:focus{border-color:#5b8def;box-shadow:none;outline:none}
+.sr::placeholder{color:#6f7682}
+.bk{border-radius:10px;background:#15181d;border:1px solid #272c35;color:#e9ebef;box-shadow:none}
+
+/* profil */
+.hb,.cathead{background:#15181d!important;background-image:none!important;border:1px solid #272c35;border-radius:12px;box-shadow:none}
+.hb::before,.hb::after,.cathead::before,.cathead::after,.rnd::before,.rnd::after{display:none!important}
+.avr{background:#5b8def!important;padding:2px}
+.av{background:#1b1f26;color:#e9ebef}
+.pf .nm{background:none;-webkit-text-fill-color:#fff;color:#fff;font-weight:700}
+.gr,.pf .sb{color:#8a909c}
+.lvp{background:#1f2a40;color:#9bbcff;border-radius:6px;box-shadow:none;font-weight:600}
+.tr{background:#232832;border-radius:4px;height:5px}
+.fl{background:#5b8def;border-radius:4px;box-shadow:none}
+.pb .t,.pb .t b{color:#8a909c}.pb .t b{color:#e9ebef}
+
+/* chip info */
+.chip{background:#15181d;border:1px solid #272c35;border-radius:8px;color:#c4c9d2;box-shadow:none;font-weight:500}
+.live{background:#4fc08d;box-shadow:none}
+
+/* kategori: sel datar, ikon satu warna */
+.tile.k3{background:#15181d;border:1px solid #272c35;border-radius:12px;box-shadow:none}
+.tile.k3::before{display:block;content:'';position:absolute;left:14px;right:14px;top:0;height:2px;border-radius:0 0 2px 2px;background:#5b8def;opacity:0;transform:scaleX(.3);transition:opacity .18s,transform .22s}
+.tile.k3:active::before{opacity:1;transform:scaleX(1)}
+.tile.k3:active{background:#1b1f26;transform:scale(.96);border-color:#34405a}
+.k3 .ce,.cathead .ce,.catrow .ce,.sech .e,.ci .e,.rnd .e{background:#1f2430!important;border:1px solid #2b313c;border-radius:10px;box-shadow:none!important;color:#9bbcff}
+.k3 .ce svg,.cathead .ce svg,.catrow .ce svg,.sech .e svg,.ci .e svg,.rnd .e svg{fill:#9bbcff;color:#9bbcff;filter:none}
+.k3 .tt{color:#e9ebef;font-weight:600;letter-spacing:0}
+.k3 .tc{color:#8a909c;font-weight:500}
+.hot{filter:none}.hot svg,.hot .fi{color:#e2a24b;fill:#e2a24b;filter:none}
+
+/* daftar kategori & isi */
+.catrow,.sec,.rnd,.legal,.panel{background:#15181d;border:1px solid #272c35;border-radius:12px;box-shadow:none}
+.catrow .n,.sech .n,.cathead .n{color:#e9ebef;font-weight:600}
+.catrow .d,.cathead .d{color:#8a909c}
+.catrow .bar{background:#232832;border-radius:4px}
+.catrow .bar i{background:#5b8def;border-radius:4px}
+.catrow .cnt,.sech .c{background:#1f2430;color:#9bbcff;border-radius:6px;font-weight:600}
+.cathead{border:1px solid #272c35;border-radius:12px;box-shadow:none}
+.ci{border-bottom:1px solid #20242c}
+.ci:last-child{border-bottom:0}
+.ci .c{color:#e9ebef;font-weight:600;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13.5px}
+.ci .d{color:#8a909c}
+.ci .go{color:#5d6470}
+
+/* tips acak */
+.rnd .t1{color:#8a909c;letter-spacing:.04em;font-weight:600}
+.rnd .t2{color:#e9ebef;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+.rnd .t3{color:#8a909c}
+.dice{background:#1f2430;border:1px solid #2b313c;border-radius:10px;color:#9bbcff;box-shadow:none}
+
+/* tombol besar */
+.bigbtn{background:#5b8def;color:#0b0d11;border:0;border-radius:10px;box-shadow:none;font-weight:700}
+.bigbtn svg{fill:#0b0d11;color:#0b0d11}
+
+/* navigasi bawah */
+.tabs{background:#12151a;border:1px solid #23272f;border-radius:12px;box-shadow:none}
+.tab{color:#8a909c;background:none;box-shadow:none;border-radius:8px;font-weight:600}
+.tab.on{background:#1f2430;color:#e9ebef;box-shadow:none}
+.tab.on .ti svg,.tab.on svg{fill:#9bbcff;color:#9bbcff}
+.foot{color:#5d6470;letter-spacing:.08em;font-weight:600}
+.toast{background:#1b1f26;border:1px solid #2b313c;color:#e9ebef;box-shadow:none;border-radius:10px}
+
+/* ── gerak & efek halus (tanpa glow/neon) ── */
+.card{overflow:hidden;animation:cardin .5s cubic-bezier(.2,.7,.2,1) both}
+.banner{overflow:hidden}
+.banner img{transform-origin:60% 40%;animation:kenburns 16s ease-in-out infinite alternate}
+.top,.chips{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+.chips{animation-delay:.12s}
+#scr>*{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+#scr>*:nth-child(1){animation-delay:.04s}#scr>*:nth-child(2){animation-delay:.1s}#scr>*:nth-child(3){animation-delay:.16s}#scr>*:nth-child(4){animation-delay:.22s}#scr>*:nth-child(5){animation-delay:.28s}#scr>*:nth-child(n+6){animation-delay:.34s}
+.tiles3 .tile{animation:pop .4s cubic-bezier(.2,.8,.3,1.15) both}
+.tiles3 .tile:nth-child(1){animation-delay:.18s}.tiles3 .tile:nth-child(2){animation-delay:.23s}.tiles3 .tile:nth-child(3){animation-delay:.28s}.tiles3 .tile:nth-child(4){animation-delay:.33s}.tiles3 .tile:nth-child(5){animation-delay:.38s}.tiles3 .tile:nth-child(6){animation-delay:.43s}.tiles3 .tile:nth-child(n+7){animation-delay:.48s}
+.cl .ci{animation:rise .35s cubic-bezier(.2,.7,.2,1) both}
+.cl .ci:nth-child(1){animation-delay:.08s}.cl .ci:nth-child(2){animation-delay:.12s}.cl .ci:nth-child(3){animation-delay:.16s}.cl .ci:nth-child(4){animation-delay:.2s}.cl .ci:nth-child(5){animation-delay:.24s}.cl .ci:nth-child(n+6){animation-delay:.28s}
+.fl{animation:fillbar 1s .25s cubic-bezier(.2,.7,.2,1) both;position:relative;overflow:hidden}
+.fl::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:sweep 2.8s 1.2s ease-in-out infinite}
+.live{animation:ping 2s ease-out infinite}
+.hot{animation:flick 2.4s ease-in-out infinite;transform-origin:50% 80%}
+.bigbtn{position:relative;overflow:hidden;transition:transform .12s,background .15s}
+.bigbtn::after{content:'';position:absolute;top:0;bottom:0;width:36%;left:-50%;transform:skewX(-20deg);background:rgba(255,255,255,.28);animation:sheen 5s 1.5s ease-in-out infinite}
+.bigbtn:active{transform:scale(.98);background:#4a7bd8}
+.ci,.catrow,.rnd,.dice,.tab,.chip{transition:transform .12s,background .15s,border-color .15s}
+.ci:active,.catrow:active{background:#1b1f26;transform:scale(.985)}
+.dice:active{transform:rotate(25deg) scale(.92)}
+.tab{position:relative}
+.tab::after{content:'';position:absolute;left:30%;right:30%;bottom:3px;height:2px;border-radius:2px;background:#5b8def;transform:scaleX(0);transition:transform .22s cubic-bezier(.2,.7,.2,1)}
+.tab.on::after{transform:scaleX(1)}
+.sr{transition:border-color .15s,background .15s}
+.sr:focus{background:#171b21}
+.avr{animation:ringpulse 3.2s ease-in-out infinite}
+@keyframes cardin{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes fillbar{from{width:0}}
+@keyframes sweep{0%{left:-40%}60%,100%{left:120%}}
+@keyframes sheen{0%,70%{left:-50%}100%{left:150%}}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(79,192,141,.55)}80%,100%{box-shadow:0 0 0 7px rgba(79,192,141,0)}}
+@keyframes flick{0%,100%{transform:scale(1)}50%{transform:scale(1.14) rotate(-4deg)}}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.07) translate(-1.5%,-1%)}}
+@keyframes ringpulse{0%,100%{box-shadow:0 0 0 0 rgba(91,141,239,.35)}50%{box-shadow:0 0 0 5px rgba(91,141,239,0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

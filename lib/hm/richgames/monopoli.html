@@ -1,0 +1,144 @@
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{background:transparent;color:#1d2a22;font-family:Arial,sans-serif}
+#c{max-width:500px;margin:auto;background:#14532d;border-radius:14px;padding:6px}
+.pl{display:flex;justify-content:space-between;gap:6px;margin-bottom:6px}
+.pl div{flex:1;background:#fdf8e8;border-radius:8px;padding:5px 8px;font-size:11px;border:2px solid transparent}
+.pl div.on{border-color:#facc15}
+.pl b{font-size:15px;display:block}
+#b{display:grid;grid-template-columns:1.6fr repeat(9,1fr) 1.6fr;grid-template-rows:1.6fr repeat(9,1fr) 1.6fr;gap:1px;aspect-ratio:1;background:#1d2a22;border:2px solid #1d2a22}
+.t{background:#fdf8e8;position:relative;overflow:hidden;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:5.5px;line-height:1.15;text-align:center;font-weight:bold}
+.t i{font-style:normal;font-size:11px}
+.k{font-size:7px}.k i{font-size:19px}
+.bar{position:absolute;display:flex;align-items:center;justify-content:center;font-size:6px;gap:0}
+.s0 .bar{top:0;left:0;right:0;height:22%}.s0{padding-top:22%}
+.s1 .bar{right:0;top:0;bottom:0;width:22%;flex-direction:column}.s1{padding-right:22%}
+.s2 .bar{bottom:0;left:0;right:0;height:22%}.s2{padding-bottom:22%}
+.s3 .bar{left:0;top:0;bottom:0;width:22%;flex-direction:column}.s3{padding-left:22%}
+.h{width:4px;height:4px;background:#0a7d2c;border:1px solid #fff}
+.H{width:8px;height:5px;background:#c81e1e;border:1px solid #fff}
+.own{position:absolute;inset:0;border:2px solid;pointer-events:none}
+.p{position:absolute;display:flex;gap:1px;left:0;right:0;bottom:0;justify-content:center}
+.p s{width:10px;height:10px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 3px #000}
+#mid{grid-area:2/2/11/11;background:#cfe8d5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px;text-align:center;position:relative}
+#name{font:900 17px Georgia,serif;letter-spacing:2px;color:#14532d;border-block:3px double #14532d;padding:2px 10px}
+.die{display:inline-grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:30px;height:30px;background:#fff;border-radius:6px;padding:4px;margin:0 3px;box-shadow:0 2px 0 #7a8f80}
+.die u{width:5px;height:5px;border-radius:50%;place-self:center}
+.die u.d{background:#111}
+#log{font-size:9.5px;min-height:36px;line-height:1.35}
+#card{position:absolute;inset:8px;background:#fdf8e8;border:2px solid #1d2a22;border-radius:8px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:10px;padding:8px;z-index:3}
+#card h4{width:100%;padding:5px;font-size:12px;text-transform:uppercase}
+#card table{width:80%;font-size:9.5px;border-collapse:collapse}
+#card td:last-child{text-align:right}
+button{border:0;border-radius:8px;padding:7px 11px;margin:2px;font-weight:bold;background:#14532d;color:#fff;font-size:11px}
+button.alt{background:#6b7280}
+</style>
+<div id="c">
+<div class="pl"><div id="p0"></div><div id="p1"></div></div>
+<div id="b"><div id="mid"><div id="name">JURAGAN<br>NUSANTARA</div><div id="dice"></div><div id="log"></div><div id="act"></div><div id="card"></div></div></div>
+</div>
+<script>
+(function(){
+var COL=['#7c2d12','#0e7490','#a21caf','#c2410c','#b91c1c','#a16207','#15803d','#1e3a8a'];
+var ME=['#2563eb','#e11d48'],NM=['Kamu','Bot'];
+// [nama, harga, warna]; warna -1 = stasiun, -2 = perusahaan
+var T=[['MULAI'],['Ambon',60,0],['Dana Umum'],['Kupang',60,0],['Pajak'],['Sta. Gambir',200,-1],['Ternate',100,1],['Kesem patan'],['Palu',100,1],['Kendari',120,1],
+['Penjara'],['Jambi',140,2],['PLN',150,-2],['Bengkulu',140,2],['Mataram',160,2],['Sta. Tugu',200,-1],['Pontianak',180,3],['Dana Umum'],['Samarinda',180,3],['Banjar masin',200,3],
+['Parkir Bebas'],['Padang',220,4],['Kesem patan'],['Pekan baru',220,4],['Manado',240,4],['Sta. Turi',200,-1],['Palem bang',260,5],['Makassar',260,5],['PDAM',150,-2],['Medan',280,5],
+['Masuk Penjara'],['Sema rang',300,6],['Malang',300,6],['Dana Umum'],['Yogya karta',320,6],['Sta. Bandung',200,-1],['Kesem patan'],['Surabaya',350,7],['Pajak Mewah'],['Jakarta',400,7]];
+var ICON={0:'➡️',2:'🎁',4:'💰',5:'🚂',7:'❓',10:'🚔',12:'💡',15:'🚂',17:'🎁',20:'🅿️',22:'❓',25:'🚂',28:'🚰',30:'👮',33:'🎁',35:'🚂',36:'❓',38:'💎'};
+// [teks, uang, pindahKe]  pindahKe: nomor petak, 'jail', atau null
+var CHANCE=[['Maju ke MULAI',0,0],['Liburan ke Yogyakarta',0,34],['Naik kereta ke Gambir',0,5],['Ditilang, masuk penjara',0,'jail'],['Menang undian',150],['Bayar parkir liar',-50],['Berkunjung ke Jakarta',0,39],['Ban bocor di jalan',-30]];
+var CHEST=[['THR cair',100],['Arisan keluar',150],['Biaya berobat',-100],['Warisan nenek',120],['Sumbangan kampung',-50],['Jual motor bekas',80],['Bayar uang sekolah',-80],['Salah tangkap? Masuk penjara',0,'jail']];
+var P,own,lv,turn,over,doubles,logs,busy;
+var $=function(i){return document.getElementById(i)};
+function say(s){logs.unshift(s);logs=logs.slice(0,3);$('log').innerHTML=logs.join('<br>')}
+function cell(i){if(i<=10)return[11,11-i];if(i<=20)return[21-i,1];if(i<=30)return[1,i-19];return[i-29,11]}
+var els=T.map(function(t,i){var d=document.createElement('div'),c=cell(i);d.style.gridArea=c[0]+'/'+c[1];d.onclick=function(){info(i)};$('b').appendChild(d);return d});
+function group(g){return T.map(function(t,i){return i}).filter(function(i){return T[i][2]===g})}
+function full(p,g){return g>=0&&group(g).every(function(i){return own[i]===p})}
+function rent(i,sum){var t=T[i],o=own[i];
+ if(t[2]<0){var n=group(t[2]).filter(function(j){return own[j]===o}).length;return t[2]===-1?25*Math.pow(2,n-1):(sum||7)*(n>1?10:4)}
+ var base=Math.round(t[1]*0.1),l=lv[i]||0;
+ return l?base*[0,5,12,25,35,45][l]:base*(full(o,t[2])?2:1)}
+function houseCost(i){return 50*(1+Math.floor(T[i][2]/2))}
+function canBuild(p,i){return own[i]===p&&full(p,T[i][2])&&(lv[i]||0)<5&&P[p].m>=houseCost(i)}
+function build(p,i){P[p].m-=houseCost(i);lv[i]=(lv[i]||0)+1;say(NM[p]+' membangun '+(lv[i]===5?'hotel':'rumah')+' di '+T[i][0])}
+function draw(){
+ T.forEach(function(t,i){var d=els[i],side=Math.floor(i/10),corner=i%10===0,h='';
+  d.className='t'+(corner?' k':t[1]&&t[2]>=0?' s'+side:'');
+  if(t[1]&&t[2]>=0){var l=lv[i]||0,x='';if(l===5)x='<span class="H"></span>';else for(var n=0;n<l;n++)x+='<span class="h"></span>';h='<div class="bar" style="background:'+COL[t[2]]+'">'+x+'</div>'}
+  if(ICON[i]!=null)h+='<i>'+ICON[i]+'</i>';
+  h+='<div>'+t[0]+'</div>';
+  if(t[1]&&own[i]==null)h+='<div>'+t[1]+'</div>';
+  if(own[i]!=null)h+='<div class="own" style="border-color:'+ME[own[i]]+';background:'+ME[own[i]]+'22"></div>';
+  h+='<div class="p">'+[0,1].filter(function(p){return P[p].at===i}).map(function(p){return'<s style="background:'+ME[p]+'"></s>'}).join('')+'</div>';
+  d.innerHTML=h});
+ [0,1].forEach(function(p){var e=$('p'+p);e.className=turn===p?'on':'';e.innerHTML='<span style="color:'+ME[p]+'">●</span> '+NM[p]+(P[p].jail?' 🔒':'')+'<b>Rp'+P[p].m+'</b>'+Object.keys(own).filter(function(i){return own[i]===p}).length+' properti'})}
+var PIP=['4','26','246','0268','02468','023568'];
+function dice(a,b){$('dice').innerHTML=[a,b].map(function(v){var s='<span class="die">';for(var k=0;k<9;k++)s+='<u class="'+(PIP[v-1].indexOf(k)>=0?'d':'')+'"></u>';return s+'</span>'}).join('')}
+function buttons(el,list){list.forEach(function(x){var b=document.createElement('button');b.textContent=x[0];if(x[2])b.className='alt';b.onclick=x[1];el.appendChild(b)})}
+function act(list){$('act').innerHTML='';buttons($('act'),list)}
+function close(){$('card').style.display='none'}
+function popup(html,list){var c=$('card');c.innerHTML=html;c.style.display='flex';var w=document.createElement('div');c.appendChild(w);buttons(w,list)}
+function deed(i){var t=T[i],h='<h4 style="color:#fff;background:'+(t[2]>=0?COL[t[2]]:'#1d2a22')+'">'+t[0]+'</h4><div>Harga Rp'+t[1]+'</div><table>';
+ if(t[2]>=0){var b=Math.round(t[1]*0.1);[['Sewa',b],['Satu warna lengkap',b*2],['1 rumah',b*5],['2 rumah',b*12],['3 rumah',b*25],['4 rumah',b*35],['Hotel',b*45]].forEach(function(r){h+='<tr><td>'+r[0]+'</td><td>Rp'+r[1]+'</td></tr>'});h+='<tr><td>Biaya bangun</td><td>Rp'+houseCost(i)+'</td></tr>'}
+ else if(t[2]===-1)h+='<tr><td>Sewa 1-4 stasiun</td><td>25 / 50 / 100 / 200</td></tr>';
+ else h+='<tr><td>Sewa</td><td>dadu ×4, atau ×10</td></tr>';
+ return h+'</table><div>'+(own[i]==null?'Belum dimiliki':'Milik '+NM[own[i]])+'</div>'}
+function info(i){if(!T[i][1]||$('card').style.display==='flex')return;
+ var list=[['Tutup',close,1]],mine=turn===0&&!busy&&!over;
+ if(mine&&canBuild(0,i))list.unshift(['Bangun (Rp'+houseCost(i)+')',function(){build(0,i);draw();close();info(i)}]);
+ // beli dari bot seharga 2x, supaya bisa melengkapi satu warna
+ if(mine&&own[i]===1&&!lv[i]&&P[0].m>=T[i][1]*2)list.unshift(['Beli dari Bot (Rp'+T[i][1]*2+')',function(){P[0].m-=T[i][1]*2;P[1].m+=T[i][1]*2;own[i]=0;say('Kamu membeli '+T[i][0]+' dari Bot');draw();close()}]);
+ popup(deed(i),list)}
+// uang kurang: rumah dijual dulu, lalu properti (setengah harga)
+function pay(p,amt,to){
+ while(P[p].m<amt){var h=Object.keys(lv).filter(function(i){return own[i]===p&&lv[i]})[0];
+  if(h!=null){lv[h]--;P[p].m+=houseCost(+h)/2;say(NM[p]+' menjual rumah di '+T[h][0]);continue}
+  var k=Object.keys(own).filter(function(i){return own[i]===p})[0];if(k==null)break;
+  delete own[k];P[p].m+=T[k][1]/2;say(NM[p]+' menjual '+T[k][0])}
+ var got=Math.min(amt,P[p].m);P[p].m-=got;if(to!=null)P[to].m+=got;
+ if(got<amt){over=true;say('<b>'+NM[p]+' bangkrut. '+(p?'Kamu menang! 🏆':'Bot menang.')+'</b>')}}
+function jail(p){P[p].at=10;P[p].jail=1;doubles=0;say(NM[p]+' masuk penjara')}
+function start(){draw();
+ if(over){busy=false;return act([['Main lagi',reset]])}
+ if(turn===1){busy=true;act([]);return setTimeout(botTurn,800)}
+ busy=false;var list=[['Lempar dadu',roll]];
+ if(P[0].jail&&P[0].m>=50)list.push(['Bayar Rp50 keluar',function(){pay(0,50);P[0].jail=0;start()},1]);
+ act(list)}
+function botTurn(){Object.keys(own).forEach(function(i){i=+i;while(canBuild(1,i)&&P[1].m-houseCost(i)>=300)build(1,i)});draw();roll()}
+function end(){close();if(!over&&doubles&&!P[turn].jail)say(NM[turn]+' dapat dobel, lempar lagi');else{turn=1-turn;doubles=0}start()}
+function roll(){busy=true;act([]);close();
+ var p=turn,me=P[p],a=1+Math.random()*6|0,b=1+Math.random()*6|0;dice(a,b);
+ if(me.jail){if(a!==b&&me.jail<3){me.jail++;say(NM[p]+' masih di penjara');doubles=0;return setTimeout(end,500)}
+  if(a!==b)pay(p,50);me.jail=0;doubles=0;if(over)return end()}
+ else{doubles=a===b?doubles+1:0;if(doubles===3){jail(p);return end()}}
+ walk(p,a+b,function(){land(p,a+b)})}
+function walk(p,n,done){if(!n)return done();var me=P[p];me.at=(me.at+1)%40;if(me.at===0){me.m+=200;say(NM[p]+' lewat MULAI +200')}draw();setTimeout(function(){walk(p,n-1,done)},90)}
+function land(p,sum){var me=P[p],i=me.at,t=T[i];draw();
+ if(t[1]){
+  if(own[i]==null){
+   if(me.m<t[1]){say(NM[p]+' tidak cukup uang untuk '+t[0]);return end()}
+   var buy=function(){me.m-=t[1];own[i]=p;say(NM[p]+' membeli '+t[0]);end()};
+   if(p){if(me.m-t[1]>=120)return setTimeout(buy,400);say('Bot melewati '+t[0]);return end()}
+   return popup(deed(i),[['Beli Rp'+t[1],buy],['Lewati',end,1]])}
+  if(own[i]!==p){var r=rent(i,sum);say(NM[p]+' bayar sewa Rp'+r+' di '+t[0]);pay(p,r,own[i])}
+  return end()}
+ if(i===30){jail(p);return end()}
+ if(i===4||i===38){var tax=i===4?200:100;say(NM[p]+' bayar pajak Rp'+tax);pay(p,tax);return end()}
+ var chance=i===7||i===22||i===36,chest=i===2||i===17||i===33;
+ if(chance||chest){var deck=chance?CHANCE:CHEST,c=deck[Math.random()*deck.length|0];
+  var apply=function(){close();say(NM[p]+': '+c[0]);
+   if(c[1]>0)me.m+=c[1];else if(c[1]<0)pay(p,-c[1]);
+   if(c[2]==='jail'){jail(p);return end()}
+   if(c[2]!=null){if(c[2]<me.at||c[2]===0){me.m+=200;say(NM[p]+' lewat MULAI +200')}me.at=c[2];return c[2]?land(p,sum):end()}
+   end()};
+  var html='<h4 style="background:'+(chance?'#f59e0b':'#38bdf8')+'">'+(chance?'❓ Kesempatan':'🎁 Dana Umum')+'</h4><div style="font-size:13px;font-weight:bold">'+c[0]+'</div><div>'+(c[1]?(c[1]>0?'+':'−')+'Rp'+Math.abs(c[1]):'')+'</div>';
+  if(p){popup(html,[]);return setTimeout(apply,1200)}
+  return popup(html,[['OK',apply]])}
+ end()}
+function reset(){P=[{m:1500,at:0,jail:0},{m:1500,at:0,jail:0}];own={};lv={};turn=0;over=false;doubles=0;logs=[];close();dice(1,1);say('Ketuk petak untuk lihat sertifikat.');start()}
+reset();
+})();
+</script>

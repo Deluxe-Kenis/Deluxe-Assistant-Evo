@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#080b12;color:#f3f4f6}.g{max-width:480px;margin:0 auto;background:#111827;border:1px solid #1f2937;border-radius:18px;overflow:hidden}
+h1{font-size:15px;letter-spacing:2px;color:#38bdf8;text-align:center;padding:10px}
+canvas{display:block;width:100%;background:radial-gradient(circle at 50% 25%,#1e293b,#05070c)}
+.c{padding:10px;display:grid;gap:8px}.r{display:flex;gap:8px}button{flex:1;min-width:0;padding:14px 4px;border:1px solid #374151;border-radius:10px;background:#1f2937;color:#f3f4f6;font-weight:700;touch-action:manipulation}
+button:active{transform:scale(.96)}button:disabled{opacity:.4}#atk{background:#38bdf8;color:#080b12}#def{background:#22c55e;color:#052e16}
+p{font-size:11px;color:#9ca3af;text-align:center}</style></head><body>
+<div class="g"><h1>THOR VS DOCTOR DOOM</h1><canvas id="cv" width="420" height="300"></canvas>
+<div class="c"><div class="r"><button id="atk">Serang</button><button id="def">Tangkis</button></div>
+<div class="r"><button id="ult">Petir</button><button id="wp">Mjolnir</button><button id="rs">Ulang</button></div>
+<p>Tekan Tangkis saat muncul tanda !. Serangan mengisi daya Petir.</p></div></div>
+<script>
+var $=function(i){return document.getElementById(i)},x=$('cv').getContext('2d'),S;
+function reset(){S={th:100,dm:100,pw:0,axe:false,swing:0,cd:0,guard:0,next:150,beam:0,bolt:0,shake:0,fx:[],t:0,msg:''}}
+function spark(px,py,n,c){for(var i=0;i<n;i++)S.fx.push({x:px,y:py,vx:Math.random()*10-5,vy:Math.random()*10-7,l:1,c:c})}
+function end(){if(S.dm<=0)S.msg='THOR MENANG!';else if(S.th<=0)S.msg='DOOM MENANG!'}
+$('atk').onclick=function(){if(S.msg||S.cd>0)return;S.swing=1;S.cd=S.axe?34:20;S.dm-=S.axe?8:5;S.pw=Math.min(100,S.pw+(S.axe?18:13));S.shake=8;spark(290,190,16,'#38bdf8');end()};
+$('def').onclick=function(){if(!S.msg&&S.guard<-20)S.guard=35};
+$('ult').onclick=function(){if(S.msg||S.pw<100)return;S.pw=0;S.bolt=1;S.dm-=S.axe?30:22;S.shake=20;S.next+=60;spark(310,190,40,'#7dd3fc');end()};
+$('wp').onclick=function(){S.axe=!S.axe;this.textContent=S.axe?'Stormbreaker':'Mjolnir'};
+$('rs').onclick=reset;
+function box(c,a,b,w,h){x.fillStyle=c;x.fillRect(a,b,w,h)}
+function dot(c,a,b,r){x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+function tri(c,p){x.fillStyle=c;x.beginPath();x.moveTo(p[0],p[1]);for(var i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.fill()}
+function line(c,w,p){x.strokeStyle=c;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(p[0],p[1]);for(var i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.stroke()}
+function bolt(x1,y1,x2,y2,c,w){var p=[x1,y1];for(var i=1;i<8;i++)p.push(x1+(x2-x1)*i/8+Math.random()*24-12,y1+(y2-y1)*i/8+Math.random()*24-12);p.push(x2,y2);line(c,w,p)}
+function loop(){
+ S.t+=.07;S.cd--;S.guard--;
+ if(!S.msg&&--S.next<=0){S.beam=1;var ok=S.guard>0;S.th-=ok?2:14;if(ok)S.pw=Math.min(100,S.pw+20);S.shake=ok?5:14;spark(125,195,ok?10:25,'#22c55e');S.next=70+Math.random()*110;end()}
+ x.save();x.clearRect(0,0,420,300);
+ if(S.shake>0){x.translate(Math.random()*S.shake-S.shake/2,Math.random()*S.shake-S.shake/2);S.shake--}
+ box('#0f172a',0,265,420,35);
+ var tx=100+S.swing*150,w=Math.sin(S.t)*8;
+ tri('#b91c1c',[tx-10,160,tx-50,250+w,tx-8,240]);line('#1e3a8a',10,[tx-12,265,tx,220,tx+16,265]);box('#1e293b',tx-15,160,30,60);
+ dot('#94a3b8',tx-6,175,5);dot('#94a3b8',tx+7,175,5);dot('#fde68a',tx,145,14);tri('#d97706',[tx-15,148,tx-9,128,tx+13,135,tx-6,140]);
+ var a=-.9+S.swing*1.9,hx=tx+8+Math.cos(a)*38,hy=170+Math.sin(a)*38;line('#fde68a',9,[tx+8,170,hx,hy]);line('#78350f',5,[hx,hy+14,hx,hy-22]);
+ if(S.axe)tri('#e2e8f0',[hx,hy-26,hx+22,hy-36,hx+24,hy-4,hx,hy-12]);else box('#cbd5e1',hx-13,hy-32,26,17);
+ if(Math.random()<.4)bolt(hx,hy-22,hx+Math.random()*40-20,hy-22+Math.random()*40-20,'#38bdf8',2);
+ tri('#15803d',[330,160,375,255-w,305,250]);line('#475569',10,[308,265,318,220,334,265]);box('#166534',304,160,30,60);
+ dot('#14532d',319,143,18);box('#94a3b8',309,133,20,21);box('#ef4444',311,141,6,3);line('#64748b',9,[310,175,286,180]);
+ dot('rgba(34,197,94,.45)',282,181,(S.next<45?22:13)+Math.sin(S.t*4)*3);
+ if(S.guard>0){x.strokeStyle='#7dd3fc';x.lineWidth=4;x.beginPath();x.arc(tx+5,195,55,-1.2,1.2);x.stroke()}
+ if(S.beam>0){bolt(280,185,120,195,'#22c55e',9*S.beam);S.beam-=.07}
+ if(S.bolt>0){bolt(319,0,319,230,'#7dd3fc',10*S.bolt);bolt(300,0,325,230,'#fff',4*S.bolt);S.bolt-=.04}
+ S.swing=Math.max(0,S.swing-.07);
+ for(var i=S.fx.length-1;i>=0;i--){var p=S.fx[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.l-=.035;if(p.l<=0){S.fx.splice(i,1);continue}x.globalAlpha=p.l;box(p.c,p.x,p.y,4,4)}
+ x.globalAlpha=1;x.restore();
+ x.font='bold 11px system-ui';x.textAlign='left';x.fillStyle='#fff';x.fillText('THOR',14,18);x.textAlign='right';x.fillText('DOOM',406,18);
+ box('#1f2937',14,24,170,10);box('#38bdf8',14,24,170*Math.max(0,S.th)/100,10);box('#1f2937',236,24,170,10);var d=170*Math.max(0,S.dm)/100;box('#22c55e',406-d,24,d,10);
+ box('#1f2937',14,40,110,6);box('#facc15',14,40,1.1*S.pw,6);
+ x.textAlign='center';if(!S.msg&&S.next<45){x.font='bold 30px system-ui';x.fillStyle='#facc15';x.fillText('!',319,105)}
+ if(S.msg){box('rgba(0,0,0,.7)',0,0,420,300);x.fillStyle='#fff';x.font='bold 28px system-ui';x.fillText(S.msg,210,145);x.font='14px system-ui';x.fillText('Ketuk Ulang',210,172)}
+ $('ult').disabled=S.pw<100;requestAnimationFrame(loop)}
+reset();loop();
+</script></body></html>

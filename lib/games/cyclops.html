@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#0b0f19;color:#e2e8f0}.g{max-width:480px;margin:0 auto;background:#131b2e;border:1px solid #253352;border-radius:18px;overflow:hidden}
+h1{font-size:15px;letter-spacing:2px;color:#f59e0b;text-align:center;padding:10px}
+.s{display:flex;justify-content:space-around;font-size:12px;color:#94a3b8;padding-bottom:8px}.s b{color:#fff}
+canvas{display:block;width:100%;touch-action:none;background:radial-gradient(circle at 20% 30%,#1c2742,#070a12)}
+.c{padding:10px;display:grid;gap:8px}input{width:100%;accent-color:#ff1e42}
+.r{display:flex;gap:8px}button{flex:1;min-width:0;padding:12px;border:1px solid #253352;border-radius:10px;background:#1e293b;color:#e2e8f0;font-weight:700}
+button.on{background:#f59e0b;color:#0b0f19}#v.on{background:#ff1e42;color:#fff}
+p{font-size:11px;color:#94a3b8;text-align:center}</style></head><body>
+<div class="g"><h1>CYCLOPS OPTIC BLAST</h1>
+<div class="s"><span>Skor <b id="sc">0</b></span><span>Nyawa <b id="hp">3</b></span><span>Energi <b id="en">100%</b></span></div>
+<canvas id="cv" width="420" height="340"></canvas>
+<div class="c"><p>Bukaan visor: <b id="av">40%</b></p><input id="a" type="range" min="10" max="100" value="40">
+<div class="r"><button id="k">Berlutut</button><button id="v">Lepas Visor</button><button id="n">Ulang</button></div>
+<p>Tahan layar lalu geser untuk membidik. Berlutut = hemat energi.</p></div></div>
+<script>
+var $=function(i){return document.getElementById(i)},cv=$('cv'),x=cv.getContext('2d'),S;
+function reset(){S={score:0,life:3,en:100,fire:false,ax:380,ay:240,foes:[],fx:[],t:0,over:false,kneel:false,visor:false};$('k').className=$('v').className=''}
+function aim(e){var r=cv.getBoundingClientRect();S.ax=(e.clientX-r.left)/r.width*420;S.ay=(e.clientY-r.top)/r.height*340}
+cv.onpointerdown=function(e){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}aim(e);S.fire=true};
+cv.onpointermove=function(e){if(S.fire)aim(e)};
+cv.onpointerup=cv.onpointercancel=function(){S.fire=false};
+$('a').oninput=function(){$('av').textContent=this.value+'%'};
+$('k').onclick=function(){S.kneel=!S.kneel;this.className=S.kneel?'on':''};
+$('v').onclick=function(){S.visor=!S.visor;this.className=S.visor?'on':''};
+$('n').onclick=reset;
+function spark(px,py,n,c){for(var i=0;i<n;i++)S.fx.push({x:px,y:py,vx:Math.random()*8-4,vy:Math.random()*8-4,l:1,c:c})}
+function box(c,a,b,w,h){x.fillStyle=c;x.fillRect(a,b,w,h)}
+function loop(){
+ var hy=S.kneel?232:196,ex=62,ey=hy-2,pw=S.visor?1:$('a').value/100,on=S.fire&&!S.over&&S.en>0;
+ x.clearRect(0,0,420,340);box('#0f172a',0,300,420,40);
+ if(!S.over){
+  if(--S.t<=0){var fly=Math.random()<.35;S.foes.push({x:430,y:fly?60+Math.random()*110:200,w:fly?44:46,h:fly?36:100,hp:fly?40:100,max:fly?40:100,v:.5+Math.random()*.5+Math.min(S.score,40)/50});S.t=Math.max(45,130-S.score*3)}
+  S.en=on?Math.max(0,S.en-pw*(S.visor?1.6:.55)*(S.kneel?.6:1)):Math.min(100,S.en+.6);
+ }
+ box('#1d4ed8',36,hy+14,30,300-hy-14);box('#f59e0b',36,hy+(S.kneel?34:56),30,9);
+ x.fillStyle='#fcd34d';x.beginPath();x.arc(51,hy,15,0,7);x.fill();
+ box(S.visor?'#ff1e42':'#f59e0b',50,hy-7,18,9);box('#ff1e42',62,hy-5,6,4);
+ var hit=null,end=600,dx=Math.max(20,S.ax-ex),dy=S.ay-ey,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,wide=S.visor?34:3+pw*14;
+ if(on)for(var d=0;d<600&&!hit;d+=5){var px=ex+ux*d,py=ey+uy*d;S.foes.forEach(function(f){if(!hit&&px>f.x-wide/2&&px<f.x+f.w+wide/2&&py>f.y-wide/2&&py<f.y+f.h+wide/2){hit=f;end=d}})}
+ for(var i=S.foes.length-1;i>=0;i--){var f=S.foes[i];
+  if(!S.over)f.x-=f.v;
+  if(f===hit){f.hp-=pw*3;f.x+=pw*.6;spark(ex+ux*end,ey+uy*end,2,'#ff1e42')}
+  if(f.hp<=0){spark(f.x+f.w/2,f.y+f.h/2,20,'#f59e0b');S.score++;S.foes.splice(i,1);continue}
+  if(f.x<72){S.foes.splice(i,1);if(--S.life<=0){S.over=true;S.fire=false}continue}
+  box('#4c1d95',f.x,f.y,f.w,f.h);box('#facc15',f.x+7,f.y+9,14,5);box('#ec4899',f.x+12,f.y+22,8,8);
+  box('#334155',f.x,f.y-9,f.w,4);box('#22c55e',f.x,f.y-9,f.w*f.hp/f.max,4)}
+ if(on){x.lineCap='round';[['rgba(255,30,66,.35)',1.8],['#ff1e42',1],['#ffe4e6',.3]].forEach(function(s){x.strokeStyle=s[0];x.lineWidth=wide*s[1];x.beginPath();x.moveTo(ex,ey);x.lineTo(ex+ux*end,ey+uy*end);x.stroke()})}
+ for(var j=S.fx.length-1;j>=0;j--){var p=S.fx[j];p.x+=p.vx;p.y+=p.vy;p.l-=.05;if(p.l<=0){S.fx.splice(j,1);continue}x.globalAlpha=p.l;box(p.c,p.x,p.y,4,4)}
+ x.globalAlpha=1;
+ if(S.over){box('rgba(0,0,0,.7)',0,0,420,340);x.fillStyle='#fff';x.textAlign='center';x.font='bold 28px system-ui';x.fillText('GAME OVER',210,160);x.font='16px system-ui';x.fillText('Skor '+S.score+' - ketuk Ulang',210,192)}
+ $('sc').textContent=S.score;$('hp').textContent=Math.max(0,S.life);$('en').textContent=Math.round(S.en)+'%';
+ requestAnimationFrame(loop)}
+reset();loop();
+</script></body></html>

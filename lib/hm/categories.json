@@ -1,0 +1,211 @@
+{
+  "order": [
+    "info",
+    "profil",
+    "ai",
+    "downloader",
+    "rich",
+    "search",
+    "stalker",
+    "sticker",
+    "image",
+    "maker",
+    "anime",
+    "asupan",
+    "audio",
+    "video",
+    "dokumen",
+    "tools",
+    "cek",
+    "primbon",
+    "fun",
+    "game",
+    "rpg",
+    "islam",
+    "group",
+    "channel",
+    "store",
+    "panel",
+    "premium",
+    "broadcast",
+    "owner"
+  ],
+  "meta": {
+    "info": {
+      "icon": "ℹ️",
+      "label": "INFO",
+      "desc": "Información del bot, ping, estado y ayuda"
+    },
+    "profil": {
+      "icon": "👤",
+      "label": "PERFIL",
+      "desc": "Nivel, energía, registro y cumpleaños"
+    },
+    "ai": {
+      "icon": "🤖",
+      "label": "IA",
+      "desc": "Chatbot, imágenes IA, voz y personajes"
+    },
+    "downloader": {
+      "icon": "📥",
+      "label": "DESCARGAS",
+      "desc": "Descarga videos, música e imágenes de varias plataformas"
+    },
+    "search": {
+      "icon": "🔎",
+      "label": "BÚSQUEDA",
+      "desc": "Busca canciones, imágenes, noticias, wiki y más"
+    },
+    "stalker": {
+      "icon": "🕵️",
+      "label": "STALKER",
+      "desc": "Consulta perfiles públicos y redes sociales"
+    },
+    "sticker": {
+      "icon": "🎨",
+      "label": "STICKERS",
+      "desc": "Crea y edita stickers de fotos, videos y texto"
+    },
+    "image": {
+      "icon": "🖼️",
+      "label": "IMÁGENES",
+      "desc": "Edita fotos, efectos, tarjetas y canvas"
+    },
+    "maker": {
+      "icon": "🛠️",
+      "label": "CREADOR",
+      "desc": "Crea logos, texto 3D, efectos y ephoto"
+    },
+    "anime": {
+      "icon": "🌸",
+      "label": "ANIME",
+      "desc": "Imágenes, info y entretenimiento de anime"
+    },
+    "asupan": {
+      "icon": "🎞️",
+      "label": "VARIADOS",
+      "desc": "Videos y fotos aleatorias"
+    },
+    "audio": {
+      "icon": "🎧",
+      "label": "AUDIO",
+      "desc": "Efectos de sonido, TTS y música"
+    },
+    "video": {
+      "icon": "🎬",
+      "label": "VIDEO",
+      "desc": "Corta, invierte, repite y edita videos"
+    },
+    "dokumen": {
+      "icon": "📄",
+      "label": "DOCUMENTOS",
+      "desc": "PDF, OCR, ZIP y conversión de archivos"
+    },
+    "tools": {
+      "icon": "🧰",
+      "label": "HERRAMIENTAS",
+      "desc": "Utilidades prácticas para el día a día"
+    },
+    "cek": {
+      "icon": "🔮",
+      "label": "CURIOSIDADES",
+      "desc": "Tests y juegos de azar, pareja y personalidad"
+    },
+    "primbon": {
+      "icon": "📜",
+      "label": "ESOTÉRICO",
+      "desc": "Horóscopo, zodíaco y predicciones"
+    },
+    "fun": {
+      "icon": "🎉",
+      "label": "DIVERSIÓN",
+      "desc": "Entretenimiento, adivinanzas y bromas"
+    },
+    "game": {
+      "icon": "🎮",
+      "label": "JUEGOS",
+      "desc": "Juegos divertidos y rankings"
+    },
+    "rpg": {
+      "icon": "⚔️",
+      "label": "RPG",
+      "desc": "Aventura, trabajo, economía y clanes"
+    },
+    "islam": {
+      "icon": "🕌",
+      "label": "ISLÁMICO",
+      "desc": "Corán, oraciones, horarios y orientación"
+    },
+    "group": {
+      "icon": "👥",
+      "label": "GRUPO",
+      "desc": "Moderación y administración de grupos"
+    },
+    "channel": {
+      "icon": "📢",
+      "label": "CANAL",
+      "desc": "Publica y administra canales de WhatsApp"
+    },
+    "store": {
+      "icon": "🛒",
+      "label": "TIENDA",
+      "desc": "Tienda, pagos QRIS y pedidos automáticos"
+    },
+    "panel": {
+      "icon": "🖥️",
+      "label": "PANEL",
+      "desc": "Compra y administra paneles de hosting"
+    },
+    "premium": {
+      "icon": "💎",
+      "label": "PREMIUM",
+      "desc": "Funciones exclusivas para usuarios premium"
+    },
+    "broadcast": {
+      "icon": "📡",
+      "label": "DIFUSIÓN",
+      "desc": "Envía mensajes a varios grupos y contactos"
+    },
+    "owner": {
+      "icon": "👑",
+      "label": "OWNER",
+      "desc": "Control total del bot, solo owner"
+    },
+    "rich": {
+      "icon": "✦",
+      "label": "RICH",
+      "desc": "Tarjetas y apps HTML enriquecidas interactivas"
+    }
+  },
+  "alias": {
+    "download": "downloader",
+    "downloads": "downloader",
+    "canvas": "image",
+    "ephoto": "maker",
+    "colorgrade": "maker",
+    "cecan": "asupan",
+    "tts": "audio",
+    "music": "audio",
+    "media": "audio",
+    "doc": "dokumen",
+    "islamic": "islam",
+    "religi": "islam",
+    "random": "fun",
+    "clan": "rpg",
+    "economy": "rpg",
+    "xp": "rpg",
+    "store_autoorder": "store",
+    "jpm": "broadcast",
+    "pushkontak": "broadcast",
+    "main": "info",
+    "ui": "info",
+    "user": "profil",
+    "internet": "tools",
+    "database": "owner",
+    "testing": "owner",
+    "test": "owner",
+    "💬 protocol & socket router": "tools",
+    "lainnya": "tools",
+    "custom": "tools"
+  }
+}

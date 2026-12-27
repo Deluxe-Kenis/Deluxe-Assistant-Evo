@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<!-- Rich Menu V3 (Haimiya MD). Desain kartu: Kaneki MD / YannRzy Tech — disesuaikan untuk Haimiya MD. Data disisipkan lewat penanda DATA_START/DATA_END oleh lib/richmenu-v3.js -->
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu</title>
+<style>
+  :root{
+    --bg:#040404; --panel:#0d0d10; --panel2:#111114; --line:#232327;
+    --text:#eceef0; --muted:#8d8d95; --accent:#b2111f; --accent2:#e6222f;
+    --glow:rgba(255,255,255,.85);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    overflow-x:hidden;}
+  body{background:
+      radial-gradient(900px 500px at 50% -10%, rgba(178,17,31,.10), transparent 60%),
+      var(--bg);}
+  .card{max-width:460px;margin:0 auto;position:relative;overflow:hidden;
+    border:1px solid var(--line); background:var(--panel);}
+
+  /* ===== banner ===== */
+  .banner{position:relative;height:208px;overflow:hidden;background:#000;
+    filter:grayscale(.35) contrast(1.08);}
+  .banner img{width:100%;height:100%;object-fit:cover;display:block;opacity:.88;}
+  .banner-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    display:none;opacity:.55;mix-blend-mode:screen;filter:grayscale(.3) contrast(1.15);}
+  .banner-vid.show{display:block;}
+  .banner .veil{position:absolute;inset:0;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,.15) 0%, rgba(0,0,0,.35) 45%, rgba(4,4,4,.96) 100%),
+      linear-gradient(90deg, rgba(0,0,0,.55), transparent 55%);}
+  .banner .scan{position:absolute;top:0;left:-40%;width:35%;height:100%;
+    background:linear-gradient(100deg, transparent 0%, var(--glow) 50%, transparent 100%);
+    opacity:.16; mix-blend-mode:overlay; animation:sweep 4.5s ease-in-out infinite;}
+  @keyframes sweep{
+    0%{left:-45%;} 55%{left:115%;} 100%{left:115%;}
+  }
+  .banner .title{position:absolute;left:16px;right:16px;bottom:12px;}
+  .banner .title h1{margin:0;font-size:25px;font-weight:900;letter-spacing:.5px;
+    text-transform:uppercase; color:#f3f3f5;
+    text-shadow:0 1px 0 #000,0 0 18px rgba(0,0,0,.9);
+    display:flex;align-items:center;gap:8px;}
+  .banner .title h1 .dot{width:7px;height:7px;border-radius:50%;
+    background:var(--accent2); box-shadow:0 0 10px 2px rgba(230,34,47,.85);
+    flex:0 0 auto; animation:blink 2.2s ease-in-out infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.35;}}
+  .banner .title p{margin:4px 0 0;font-size:11.5px;color:#c6c6cc;
+    letter-spacing:1.5px;text-transform:uppercase;opacity:.85;}
+  .corner{position:absolute;top:10px;right:12px;font-size:10px;letter-spacing:1px;
+    color:#d8d8dd;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);
+    padding:3px 8px;border-radius:20px;text-transform:uppercase;backdrop-filter:blur(2px);}
+
+  /* ===== spider, bergelantungan di pojok kanan atas ===== */
+  .spiderWrap{position:absolute;top:0;right:28px;width:1px;height:0;z-index:6;
+    transform-origin:top center;animation:spiderBob 3.4s ease-in-out infinite;}
+  .spiderWrap .thread{position:absolute;top:0;left:0;width:1px;height:46px;
+    background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.1));}
+  .spiderWrap .spider{position:absolute;top:44px;left:50%;transform:translateX(-50%);
+    font-size:15px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));}
+  @keyframes spiderBob{
+    0%,100%{transform:rotate(-7deg);}
+    50%{transform:rotate(7deg);}
+  }
+
+  /* ===== scanline across whole card ===== */
+  .card::after{content:'';position:absolute;left:0;right:0;top:-10%;height:10%;
+    background:linear-gradient(180deg, transparent, rgba(230,34,47,.10), transparent);
+    animation:scanY 7s cubic-bezier(.4,0,.2,1) infinite; pointer-events:none; z-index:5;}
+  @keyframes scanY{0%{top:-10%;}100%{top:110%;}}
+
+  /* ===== sections ===== */
+  .sec{padding:14px 16px;border-top:1px solid var(--line);}
+  .sec-h{display:flex;align-items:center;gap:8px;margin:0 0 10px;
+    font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);}
+  .sec-h .ln{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent);}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{font-size:11px;color:#d6d6db;background:var(--panel2);border:1px solid var(--line);
+    padding:5px 9px;border-radius:7px;}
+  .chip b{color:#fff;font-weight:700;}
+
+  .profile{display:flex;gap:12px;align-items:center;}
+  .avatar{width:52px;height:52px;border-radius:12px;flex:0 0 auto;overflow:hidden;
+    border:1px solid var(--line);background:#1a1a1d;filter:grayscale(.25);}
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+  .pwrap{min-width:0;flex:1;}
+  .pname{font-weight:800;font-size:15px;color:#fff;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;}
+  .pmeta{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+    padding:7px 9px;}
+  .stat .k{font-size:9.5px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;}
+  .stat .v{font-size:12.5px;color:#f0f0f2;font-weight:700;margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;}
+  .info-row{display:flex;justify-content:space-between;gap:6px;font-size:12px;
+    padding:5px 0;border-bottom:1px dashed var(--line);}
+  .info-row .k{color:var(--muted);}
+  .info-row .v{color:#f0f0f2;font-weight:600;text-align:right;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;}
+
+  .sec-h.both{justify-content:center;}
+  .sec-h.both .ln:first-child{background:linear-gradient(90deg,transparent,var(--line));}
+
+  .search{position:relative;margin-bottom:10px;}
+  .search input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.045);
+    border:1px solid var(--line);border-radius:30px;padding:9px 14px 9px 30px;
+    font-size:12.5px;color:var(--text);outline:none;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+  .search input::placeholder{color:var(--muted);}
+  .search input:focus{border-color:rgba(230,34,47,.5);box-shadow:0 0 0 3px rgba(230,34,47,.12);}
+  .search .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%) rotate(90deg);
+    font-size:11px;color:var(--muted);pointer-events:none;}
+
+  .cat-row{display:flex;align-items:center;gap:6px;}
+  .cat-nav{flex:0 0 auto;width:28px;height:28px;border-radius:50%;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;font-size:13px;color:#eceef0;
+    background:linear-gradient(145deg, rgba(255,255,255,.1), rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.1);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 2px 6px rgba(0,0,0,.35);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    transition:opacity .15s ease, transform .15s ease;user-select:none;}
+  .cat-nav:active{transform:scale(.9);}
+  .cat-nav.dis{opacity:.25;pointer-events:none;}
+  .cat-page{font-size:9.5px;color:var(--muted);text-align:center;margin-top:5px;}
+  .cat-grid{display:flex;flex-wrap:wrap;gap:7px;flex:1;min-width:0;align-content:flex-start;}
+  .cat-pill{display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:30px;
+    cursor:pointer;user-select:none;
+    background:linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.09);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 2px 6px rgba(0,0,0,.35);
+    transition:transform .15s ease, background .2s ease, border-color .2s ease, max-height .2s ease, opacity .2s ease;}
+  .cat-pill:active{transform:scale(.94);}
+  .cat-pill.hide{display:none;}
+  .cat-pill .em{font-size:14px;}
+  .cat-pill .nm{font-size:11.5px;font-weight:700;color:#eceef0;text-transform:capitalize;}
+  .cat-pill .n{font-size:9px;color:var(--muted);background:rgba(0,0,0,.4);
+    padding:1px 6px;border-radius:20px;}
+  .cat-pill.active{background:linear-gradient(145deg, rgba(230,34,47,.4), rgba(230,34,47,.08));
+    border-color:rgba(230,34,47,.6);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.15), 0 0 10px rgba(230,34,47,.3);}
+  .cat-pill.active .n{color:#f3c6c9;}
+
+  .cat-detail{margin-top:10px;border:1px solid var(--line);border-radius:10px;
+    background:var(--panel2);max-height:0;overflow:hidden;padding:0 12px;
+    transition:max-height .25s ease, padding .25s ease;}
+  .cat-detail.open{max-height:1400px;padding:10px 12px;}
+  .cat-detail .cat-list{display:flex;flex-wrap:wrap;gap:6px;}
+  .cmd{font-size:11px;color:#d2d2d8;background:#000;border:1px solid var(--line);
+    padding:4px 8px;border-radius:6px;}
+  .cmd b{color:var(--accent2);font-weight:700;}
+
+  .foot{padding:16px;text-align:center;}
+  .foot .ln2{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);
+    margin-bottom:12px;}
+  .foot .b{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#d8d8dd;
+    font-weight:800;}
+  .foot .c{font-size:10.5px;color:var(--muted);margin-top:4px;}
+  .foot .r{width:30px;height:2px;background:var(--accent2);margin:10px auto 0;
+    box-shadow:0 0 8px 1px rgba(230,34,47,.7);}
+
+  .empty{font-size:12px;color:var(--muted);text-align:center;padding:10px 0;}
+
+  /* ===== welcome intro ===== */
+  .welcome{position:fixed;inset:0;z-index:20;background:#000;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:10px;opacity:1;visibility:visible;transition:opacity .4s ease;}
+  .welcome.hide{opacity:0;visibility:hidden;}
+  .welcome.skip{display:none;}
+  .welcome .wcSpiderWrap{position:absolute;top:-34px;right:-14px;width:1px;height:0;
+    transform-origin:top center;animation:wcSpiderBob 2.8s ease-in-out infinite;}
+  .welcome .wcSpiderWrap .thread{position:absolute;top:0;left:0;width:1px;height:34px;
+    background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.12));}
+  .welcome .wcSpiderWrap .spider{position:absolute;top:32px;left:50%;transform:translateX(-50%);
+    font-size:14px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));}
+  @keyframes wcSpiderBob{0%,100%{transform:rotate(-8deg);}50%{transform:rotate(8deg);}}
+  .welcome .ring{position:relative;width:64px;height:64px;}
+  .welcome .ring i{position:absolute;inset:0;border-radius:50%;
+    border:2px solid transparent;border-top-color:var(--accent2);
+    animation:wcSpin 1s linear infinite;}
+  .welcome .ring i:nth-child(2){border-top-color:rgba(255,255,255,.5);
+    animation-duration:1.6s;animation-direction:reverse;inset:10px;}
+  @keyframes wcSpin{to{transform:rotate(360deg);}}
+  .welcome h2{position:relative;margin:6px 0 0;font-size:22px;font-weight:900;letter-spacing:1px;
+    text-transform:uppercase;color:#fff;opacity:0;
+    text-shadow:0 0 18px rgba(230,34,47,.55);
+    animation:wcIn .55s cubic-bezier(.22,.9,.3,1) .1s forwards;}
+  @keyframes wcIn{
+    0%{opacity:0;transform:translateY(6px) scale(.97);}
+    100%{opacity:1;transform:translateY(0) scale(1);}
+  }
+  .welcome p{margin:0;font-size:10.5px;letter-spacing:2.5px;text-transform:uppercase;
+    color:var(--muted);opacity:0;animation:wcIn .3s ease .25s forwards;}
+  .welcome p b{color:#d8d8dd;}
+
+  /* ===== welcome step 2: ucapan selamat datang =====
+     Durasi tampil step ini TIDAK di-hardcode lewat CSS animation lagi — dikontrol
+     dari JS, mengikuti panjang audio beneran (event 'ended' audio), jadi gak ada
+     jeda/mismatch antara teks ketutup duluan atau nungguin kosong pas suara abis. */
+  .welcome2{position:fixed;inset:0;z-index:20;background:#000;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:8px;text-align:center;padding:0 24px;
+    opacity:0;visibility:hidden;transition:opacity .4s ease;}
+  .welcome2.show{opacity:1;visibility:visible;}
+  .welcome2.skip{display:none;}
+  .welcome2 .heart{font-size:20px;opacity:0;transform:translateY(6px) scale(.97);
+    transition:opacity .4s cubic-bezier(.22,.9,.3,1) .05s, transform .4s cubic-bezier(.22,.9,.3,1) .05s;}
+  .welcome2.show .heart{opacity:1;transform:translateY(0) scale(1);}
+  .welcome2 h3{margin:4px 0 0;font-size:25px;font-weight:900;letter-spacing:1.5px;color:#fff;
+    text-transform:uppercase;text-shadow:0 0 18px rgba(230,34,47,.55);
+    opacity:0;transform:translateY(6px) scale(.97);
+    transition:opacity .4s cubic-bezier(.22,.9,.3,1) .15s, transform .4s cubic-bezier(.22,.9,.3,1) .15s;}
+  .welcome2.show h3{opacity:1;transform:translateY(0) scale(1);}
+  .welcome2 p{margin:0;font-size:11px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--muted);opacity:0;transition:opacity .35s ease .3s;}
+  .welcome2.show p{opacity:1;}
+  .welcome2 p b{color:#d8d8dd;}
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="welcome" id="welcome">
+      <div class="ring"><i></i><i></i></div>
+      <h2 id="wcBot">REZE MD<span class="wcSpiderWrap"><span class="thread"></span><span class="spider">🕷️</span></span></h2>
+      <p>by <b id="wcCreator">Haimiya MD</b></p>
+    </div>
+    <div class="welcome2" id="welcome2">
+      <div class="heart">👋</div>
+      <h3>Selamat Datang</h3>
+      <p>di Menu Bot <b id="wcBot2">Haimiya MD</b></p>
+    </div>
+    <div class="banner">
+      <img id="bannerImg" src="" alt="">
+      <video id="bannerVid" class="banner-vid" muted autoplay loop playsinline></video>
+      <div class="veil"></div>
+      <div class="scan"></div>
+      <div class="corner" id="modeTag">MODE</div>
+      <div class="spiderWrap"><div class="thread"></div><div class="spider">🕷️</div></div>
+      <div class="title">
+        <h1><span class="dot"></span><span id="botName">BOT</span></h1>
+        <p id="botFooter">—</p>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h">STATUS<span class="ln"></span></div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h">PROFIL<span class="ln"></span></div>
+      <div class="profile">
+        <div class="avatar"><img id="avImg" src="" alt=""></div>
+        <div class="pwrap">
+          <div class="pname" id="pName">—</div>
+          <div class="pmeta" id="pMeta">—</div>
+        </div>
+      </div>
+      <div class="stats" id="pStats"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h">INFO BOT<span class="ln"></span></div>
+      <div class="info-grid" id="infoGrid"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-h both"><span class="ln"></span>KATEGORI<span class="ln"></span></div>
+      <div class="search"><span class="ic">⌕</span><input id="catSearch" type="text" placeholder="Cari fitur / kategori..." autocomplete="off"></div>
+      <div class="cat-row">
+        <div class="cat-nav" id="catPrev">‹</div>
+        <div class="cat-grid" id="cats"></div>
+        <div class="cat-nav" id="catNext">›</div>
+      </div>
+      <div class="cat-page" id="catPage"></div>
+      <div class="cat-detail" id="catDetail"></div>
+    </div>
+
+    <div class="foot">
+      <div class="ln2"></div>
+      <div class="b" id="footBot">BOT</div>
+      <div class="c" id="footCreator">—</div>
+      <div class="r"></div>
+    </div>
+  </div>
+
+<script>
+const DATA = /*DATA_START*/{}/*DATA_END*/;
+
+function esc(s){return String(s==null?'':s);}
+
+(function render(d){
+  document.getElementById('wcBot').firstChild.textContent = esc(d.bot || 'Haimiya MD');
+  document.getElementById('wcBot2').textContent = esc(d.bot || 'Haimiya MD');
+  document.getElementById('wcCreator').textContent = esc(d.creator || 'Haimiya MD');
+
+  const welcome1 = document.getElementById('welcome');
+  const welcome2 = document.getElementById('welcome2');
+  const SPINNER_MS = 5000;     // step 1: loading spinner, minimal 5 detik
+  const FALLBACK_MS = 6000;    // jaga-jaga kalau audio gagal/lemot, biar gak nyangkut lama
+
+  function closeWelcome(){
+    welcome2.classList.remove('show');
+    setTimeout(() => { welcome1.classList.add('skip'); welcome2.classList.add('skip'); }, 420);
+  }
+
+  setTimeout(() => {
+    // crossfade: step 1 ilang & step 2 muncul bareng, jadi gak ada jeda layar kosong
+    welcome1.classList.add('hide');
+    welcome2.classList.add('show');
+
+    // Suara "selamat datang": ambil dari sumber luar (bukan TTS lokal di HP/bot),
+    // biar hasilnya natural. Default pakai layanan suara Google (cloud, bukan
+    // mesin TTS Android yang robotik), atau pakai d.welcomeAudio kalau nanti ada
+    // rekaman asli yang mau dipakai. Durasi layar "Selamat Datang" ini TIDAK fix —
+    // ngikut panjang audio beneran (event 'ended'), jadi pas suara abis baru pindah.
+    const WELCOME_TEXT = 'Selamat datang di menu bot ' + (d.bot || 'Haimiya MD');
+    let settled = false;
+    const finishOnce = () => { if (settled) return; settled = true; closeWelcome(); };
+
+    try{
+      const src = d.welcomeAudio
+        || ('https://translate.google.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=' + encodeURIComponent(WELCOME_TEXT));
+      const audio = new Audio(src);
+      audio.addEventListener('ended', finishOnce);
+      audio.addEventListener('error', finishOnce);
+      audio.play().catch(() => {}); // kalau autoplay diblok browser, timer fallback di bawah yg nutup
+    }catch(e){ finishOnce(); }
+
+    setTimeout(finishOnce, FALLBACK_MS);
+  }, SPINNER_MS);
+
+  document.getElementById('botName').textContent = esc(d.bot || 'Bot');
+  document.getElementById('botFooter').textContent = esc(d.footer || '');
+  document.getElementById('modeTag').textContent = esc(d.mode || 'public');
+  document.getElementById('bannerImg').src = d.photo || '';
+  if (d.overlayVideo) {
+    const v = document.getElementById('bannerVid');
+    v.src = d.overlayVideo;
+    v.classList.add('show');
+    v.play().catch(()=>{});
+  }
+  document.getElementById('footBot').textContent = esc(d.bot || 'Bot');
+  document.getElementById('footCreator').textContent = 'by ' + esc(d.creator || '-');
+
+  const chips = document.getElementById('chips');
+  [
+    ['Prefix', d.prefix], ['Fitur', d.features], ['Command', d.commands], ['Mode', d.mode]
+  ].forEach(([k,v])=>{
+    if(v==null || v==='') return;
+    const c = document.createElement('div');
+    c.className='chip';
+    c.innerHTML = esc(k)+': <b>'+esc(v)+'</b>';
+    chips.appendChild(c);
+  });
+
+  const pr = d.profile || {};
+  document.getElementById('avImg').src = pr.photo || '';
+  document.getElementById('pName').textContent = esc(pr.name || '-');
+  document.getElementById('pMeta').textContent = [pr.number, pr.status, pr.device].filter(Boolean).join(' • ') || '-';
+
+  const pStats = document.getElementById('pStats');
+  (pr.stats || []).forEach(([k,v])=>{
+    const s = document.createElement('div');
+    s.className='stat';
+    s.innerHTML = '<div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div>';
+    pStats.appendChild(s);
+  });
+
+  const infoGrid = document.getElementById('infoGrid');
+  (d.info || []).forEach(([k,v])=>{
+    const r = document.createElement('div');
+    r.className='info-row';
+    r.innerHTML = '<span class="k">'+esc(k)+'</span><span class="v">'+esc(v)+'</span>';
+    infoGrid.appendChild(r);
+  });
+
+  const cats = document.getElementById('cats');
+  const catDetail = document.getElementById('catDetail');
+  const catPrev = document.getElementById('catPrev');
+  const catNext = document.getElementById('catNext');
+  const catPage = document.getElementById('catPage');
+  const list = d.categories || [];
+  const PAGE_SIZE = 8;
+  let page = 0;
+  let activeIdx = -1;
+
+  function renderCmds(cat){
+    catDetail.innerHTML = '';
+    const row = document.createElement('div');
+    row.className = 'cat-list';
+    (cat.cmds || []).forEach(c=>{
+      const isPair = Array.isArray(c);
+      const name = isPair ? c[0] : c;
+      const mark = isPair ? c[1] : '';
+      const tag = document.createElement('span');
+      tag.className = 'cmd';
+      tag.innerHTML = '<b>'+esc(d.prefix||'')+'</b>'+esc(name)+(mark?(' '+esc(mark)):'');
+      row.appendChild(tag);
+    });
+    catDetail.appendChild(row);
+  }
+
+  function filteredList(){
+    const q = (document.getElementById('catSearch').value || '').trim().toLowerCase();
+    if(!q) return list.map((cat,i)=>({cat,i}));
+    return list
+      .map((cat,i)=>({cat,i}))
+      .filter(({cat})=>{
+        const name = (cat.name||'').toLowerCase();
+        const cmds = (cat.cmds||[]).map(c=>Array.isArray(c)?c[0]:c).join(' ').toLowerCase();
+        return name.includes(q) || cmds.includes(q);
+      });
+  }
+
+  function renderPage(){
+    const items = filteredList();
+    const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+    if(page >= totalPages) page = totalPages - 1;
+    if(page < 0) page = 0;
+    cats.innerHTML = '';
+
+    if(!items.length){
+      const e = document.createElement('div');
+      e.className='empty'; e.textContent='Tidak ada kategori.';
+      cats.appendChild(e);
+    } else {
+      const start = page * PAGE_SIZE;
+      items.slice(start, start + PAGE_SIZE).forEach(({cat, i})=>{
+        const pill = document.createElement('div');
+        pill.className = 'cat-pill' + (i === activeIdx ? ' active' : '');
+        pill.innerHTML =
+          '<span class="em">'+esc(cat.emoji||'📁')+'</span>'+
+          '<span class="nm">'+esc(cat.name||'-')+'</span>'+
+          '<span class="n">'+esc(cat.total||0)+'</span>';
+        pill.addEventListener('click', function(){
+          const wasActive = activeIdx === i;
+          activeIdx = wasActive ? -1 : i;
+          renderPage();
+          if(wasActive){ catDetail.classList.remove('open'); return; }
+          renderCmds(cat);
+          catDetail.classList.add('open');
+        });
+        cats.appendChild(pill);
+      });
+    }
+
+    catPage.textContent = items.length ? (page + 1) + ' / ' + totalPages : '';
+    catPrev.classList.toggle('dis', page <= 0);
+    catNext.classList.toggle('dis', page >= totalPages - 1);
+  }
+
+  catPrev.addEventListener('click', function(){ page--; renderPage(); });
+  catNext.addEventListener('click', function(){ page++; renderPage(); });
+
+  if(list.length){
+    // d.open = nama kategori yang langsung dibuka (.menu <kategori>); kosong = kategori pertama
+    const want = d.open ? list.findIndex(c => String(c.name||'').toLowerCase() === String(d.open).toLowerCase()) : -1;
+    activeIdx = want >= 0 ? want : 0;
+    page = Math.floor(activeIdx / PAGE_SIZE);
+    renderCmds(list[activeIdx]);
+    catDetail.classList.add('open');
+  }
+  renderPage();
+
+  const search = document.getElementById('catSearch');
+  search.addEventListener('input', function(){
+    page = 0;
+    renderPage();
+  });
+})(DATA);
+</script>
+</body>
+</html>

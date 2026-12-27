@@ -96,7 +96,12 @@ async function startInner() {
   require('../lib/hm/richfix').install(sock) // mensajes rich (tarjetas HTML) se muestran directo sin botón Descargar
   require('../lib/uirich').install(sock) // .uimode rich: respuestas de comandos como tarjetas HTML (modo text = sin cambios)
   require('../lib/botstats').install(sock) // cuenta mensajes salientes para .status (instalado más afuera)
-  try { require('../lib/haimiya-bridge.cjs').attach(sock) } catch {}
+  try {
+  const bridge = require('../lib/haimiya-bridge.cjs')
+  const attach = bridge.attach || bridge.install || bridge.default?.attach || bridge.default?.install || bridge.default || bridge
+  if (typeof attach === 'function') attach(sock)
+  else console.error('[haimiya] no exporta attach/install:', Object.keys(bridge || {}))
+} catch (e) { console.error('[haimiya]', e.message) }
   loader.bindSocket(sock) // plugins con init(sock) (p. ej. rvo) instalan sus hooks aquí
   require('../lib/security').install(sock) // antibackdoor: línea base de integridad + protección de lista de owners
   require('../lib/amnative').ensure().catch((e) => console.error('[amnative]', e.message)) // descarga native GLES de am-render en segundo plano (una vez)
